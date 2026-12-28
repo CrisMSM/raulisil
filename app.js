@@ -52,9 +52,10 @@ const look=()=>JSON.stringify([source.title(),source.hint(),source.options().map
 const menuAfter=()=>3;
 /* Closed eyes never need longer than 1.4 seconds, so there is time to open them before the menu */
 const need=d=>d==='down'?Math.min(1.4,+$('dwell').value):+$('dwell').value;
-/* After a choice nothing counts for READ seconds, so people can read the new words without choosing one */
-const READ=1.5;
-function settle(from='none'){armed=false;away=stuck=slip=0;reading=READ;asked=false;centre=[];lastDir=from;hold={dir:null,t:0}}
+/* After a choice nothing counts for a while, so people can read the new words without choosing one:
+   at least 3 seconds, up to 7 for long sentences. Slower and Faster change it too. */
+const readTime=()=>{if(mode!=='words')return 1;const n=DIRS.slice(0,3).reduce((a,d)=>a+$(d).querySelector('span').textContent.length,0);return Math.min(7,Math.max(3,1.5*$('dwell').value+.03*n))};
+function settle(from='none'){armed=false;away=stuck=slip=0;reading=null;asked=false;centre=[];lastDir=from;hold={dir:null,t:0}}
 function paint(){
  $('menuBtn').textContent=usingCam?t('menu_eyes',{n:menuAfter()}):t('menu');
  for(const d of DIRS)$(d).classList.remove('target');
@@ -107,10 +108,13 @@ function step(dir,dt){
  /* After a choice: time to read, and then any new look can choose. There is no need to look at the middle.
     Only the box just chosen needs a look away first, so nobody chooses twice by looking too long. */
  if(!armed){
-  hold={dir:null,t:0};reading-=dt;
+  hold={dir:null,t:0};
+  if(reading===null){reading=readTime();if(mode==='words')$('hint').textContent=t('read_time')}
+  const was=reading;reading-=dt;
+  if(was>0&&reading<=0&&mode==='words'){paint();$('hint').textContent=t('choose_now')}
   if(dir!==lastDir)away+=dt;
   if(reading<=0){
-   if(away>.25){armed=true;if(asked&&mode==='words')paint()}
+   if(away>.25){armed=true;if(asked&&mode==='words'){paint();$('hint').textContent=t('choose_now')}}
    else if(dir!=='down'){
     stuck+=dt;
     if(stuck>2.5&&!asked){asked=true;if(mode==='words')$('hint').textContent=t('look_away')}

@@ -31,7 +31,11 @@ with sync_playwright() as p:
         g.screenshot(path=f'/tmp/words-{f.stem}.png')
         # three choices in a row, straight from box to box, never looking at the middle
         a = tile('up'); look(U, 10); till(a)
-        b = tile('left'); look(R, 500); look(U, 400); look(L, 10); till(a + ' ' + b)
+        b = tile('left'); tr = json.load(open(f))['text']; assert g.inner_text('#hint') == tr['read_time'], g.inner_text('#hint')
+        # looking around to read, even staying on a box for 2 seconds, must not choose
+        look(R, 2000); look(U, 300); look(L, 300); assert said() == a, 'reading must not choose'
+        look({}, 10); g.wait_for_function('x=>document.querySelector("#hint").innerText==x', arg=tr['choose_now'], timeout=60000)
+        look(L, 10); till(a + ' ' + b)
         c = tile('right'); look(R, 10); till(c)
         # looking on at the same box must not choose again, but says what to do
         look(R, 6000); assert said() == c, 'looking too long must not choose twice'
