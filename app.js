@@ -8,11 +8,11 @@ const at=f=>new URL(f,document.baseURI).href;
 const phone=matchMedia('(pointer:coarse)').matches;
 
 /* All words live in languages/<code>.json, listed in languages/index.json. L is the language in use. */
-const LANGS=await (await fetch(at('languages/index.json'))).json();
+const LANGS=await (await fetch(at('languages/index.json'),{cache:'no-cache'})).json();
 let L,WORDS;
 const t=(key,v={})=>(L.text[key]??key).replace(/\{(\w+)\}/g,(_,k)=>v[k]??'');
 async function useLanguage(code){
- L=await (await fetch(at(`languages/${code}.json`))).json();WORDS=L.words;
+ L=await (await fetch(at(`languages/${code}.json`),{cache:'no-cache'})).json();WORDS=L.words;
  const top=root.documentElement||root.host;top.lang=code;top.dir=L.direction;
  for(const e of root.querySelectorAll('[data-t]'))e.textContent=t(e.dataset.t);
  $('keys').textContent=t(phone?'try_touch':'try_keys');
