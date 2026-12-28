@@ -29,6 +29,7 @@ const COMMON=L(window.commonWords||'a'),MORE={};for(const w of COMMON)for(const 
 const BARE={},RARE={};for(const w of [...ALL,...COMMON])if(/^[aeiou]/.test(w)&&w.length>2){const k=w.replace(/[aeiou]/g,'');if(k.length>1)(BARE[k]??=[]).includes(w)||BARE[k].push(w)}
 for(const w of L(window.rareWords||'a'))for(const k of new Set([bones(w),tight(w)]))(RARE[k]??=[]).push(w);
 // Real words that look like a shortened or misspelt one, so they are left alone.
+const SHORTS=new Set(Object.values(SHORT));
 const REAL=new Set(L('cot bet bat hut net set sat seat tip top tap map mat wet win won gun sun fun run ran rang lit lot let lead led lid load nod feed fed fit fat fast feet pet pat pot pan pin ten tin tan ton tea toe tie hope hop hip hit hide hid dad did dead deed died done den din dine line lane lone loan lean lamb limb lime lame lake lack lock lick luck look like leak bike bake beak back bank bean been bone bin ban bun burn born barn hate heat hoot ice eye pie pay pea bee see sea saw say so sew six sick suck sock soak seek sake shoe shy she show sat site side sad said sod wine wing wind wild wide wade ward word worm warm hall hell hill hole hail heal shell shall small smell smile stale stole stool steal still steel meal mail mile mole mall mill meat mate mute moat boat boot beat bite bit rot rat rate ride rode road read red rid rod paid pad pod food feud fade foal fool fill fell fall fail feel file fuel tall tell till toll tool tail tale deal dial doll dull love leave lave move wave weave dive dove give gave cave cove coat cut cute kite kit quit quite')),
  near=(a,b)=>{if(Math.abs(a.length-b.length)>1)return false;let i=0;while(i<a.length&&a[i]===b[i])i++;const x=a.slice(i),y=b.slice(i);return x.slice(1)===y.slice(1)||x===y.slice(1)||x.slice(1)===y||x[0]===y[1]&&x[1]===y[0]&&x.slice(2)===y.slice(2)},
  inside=(a,b)=>{let i=0;for(const c of b)if(c===a[i])i++;return i===a.length};
@@ -112,9 +113,9 @@ window.sentences=text=>{
  else if(pick(PLACE)&&is(PLACE,['go','going','where','see'])){const p=pick(PLACE);say(...(has(rest,'where')?['Where is the '+p+'?','Can you show me the '+p+', please?']:p==='doctor'?['I need to see the doctor'+at+'.','Can you call the doctor'+at+', please?','I want to talk to the doctor'+at+'.']:['I need to go to the '+p+at+', please.','Can you take me to the '+p+at+', please?','Where is the '+p+'?']))}
  else if(pick(FEEL)&&is(FEEL,['very','too','not','no','really','feel','so'])){const f=rest.filter(x=>has(FEEL,x)).join(' and '),v=pick(['very','too','really','so']);say(...(not?['I am not '+f+at+'.','I do not feel '+f+at+'.']:['I am '+(v?v+' ':'')+f+at+'.','I feel '+(v?v+' ':'')+f+at+'.']),'Are you '+f+'?')}
  else if(is(WHO)&&rest.length===1){const p=rest[0],my=has(['mum','dad'],p)?'':p==='doctor'||p==='nurse'?'the ':'my ';say('I want to see '+my+p+at+', please.','Can you call '+my+p+at+', please?','Where is '+my+p+'?')}
- let typed=cap(names(w.join(' ')));if(all.length>2&&START.test(all[0]))typed=end(typed,ASKS.test(all[0]));const same=x=>x.toLowerCase().replace(/[^\p{L}\d]/gu,'');
+ const known=out.length>0,whole=all.length>2&&START.test(all[0])&&opts.every(o=>KNOWN.has(o[0])||COMMON.includes(o[0])||SHORTS.has(o[0])||/^(i|a|am|is|are|to|the|of|in|on|it|at|and|for)$/.test(o[0]));let typed=cap(names(w.join(' ')));if(all.length>2&&START.test(all[0]))typed=end(typed,ASKS.test(all[0]));const same=x=>x.toLowerCase().replace(/[^\p{L}\d]/gu,'');
  if(!out.some(x=>same(x)===same(typed)))out.push(typed);
  // If a word was only a possible slip, the words exactly as typed are always offered too
  const asIs=cap(names(raw.join(' ')));if(opts.some((o,i)=>o.length>1&&o.at(-1)===clean[i])&&!out.some(x=>same(x)===same(asIs)))out.splice(3,0,asIs);
- return{picks:[...new Set(out)].slice(0,4),unclear}};
+ return{picks:[...new Set(out)].slice(0,4),unclear,known,whole}};
 }

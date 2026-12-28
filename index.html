@@ -236,8 +236,8 @@ if(LANG==='pt'){
 <script src="ai.js"></script>
 <script src="words.js?v=2"></script>
 <script src="sentences.js?v=7"></script>
-<script src="languages/sentences-pt.js?v=2"></script>
-<script>if(LANG==='pt')window.sentences=window.sentencesPT</script>
+<script src="languages/sentences-pt.js?v=4"></script>
+<script src="languages/which.js?v=1"></script>
 <script>
 {
 const $=i=>document.getElementById(i),load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
@@ -246,7 +246,7 @@ $('toGuide').href='guide.html?lang='+LANG;$('toEyes').href='eyes.html?lang='+LAN
 for(const b of document.querySelectorAll('#langs button')){b.setAttribute('aria-pressed',b.dataset.l===LANG);b.onclick=()=>{if(b.dataset.l===LANG)return;try{localStorage.setItem('language',b.dataset.l)}catch{}location.href=location.pathname+'?lang='+b.dataset.l}}
 try{localStorage.setItem('language',LANG)}catch{}
 // The voice follows the language of the page
-const VOICE=PT?'pt-PT':/^pt/i.test(navigator.language||'')?'en-GB':navigator.language||'en-GB',EXW=PT?PT.example.words:'drnk cld pls',EXA=PT?PT.ask.words:'reply Sam yes Tuesday';
+let sayIn='';const VOICE=PT?'pt-PT':/^pt/i.test(navigator.language||'')?'en-GB':navigator.language||'en-GB',EXW=PT?PT.example.words:'drnk cld pls',EXA=PT?PT.ask.words:'reply Sam yes Tuesday';
 const BOARD=PT?PT.board:'reply ask tell book cancel remind yes no please Mum doctor carer friend today tomorrow Tuesday morning call visit food drink tired sleep pain help stay not now home thanks'.split(' ');
 const EGS=PT?PT.example.picks.map(t=>({title:t,prompt:t})):['Could I have a cold drink, please?','I’d like something cold to drink, please.','Is there anything cold to drink?'].map(t=>({title:t,prompt:t}));
 const EG=PT?PT.ask.picks:[{title:'Accept Sam’s Tuesday meeting',prompt:'Write a short, friendly reply to Sam saying yes, Tuesday works for me. Ask Sam to confirm the time and place. Keep it under 60 words.'},{title:'Say yes, but check the time',prompt:'Write a reply to Sam agreeing to Tuesday in principle, and offer a choice of morning or afternoon. Keep it polite and brief.'},{title:'Approve Sam’s request for Tuesday',prompt:'Write a reply to Sam approving the request and confirming it should be ready by Tuesday. Keep it clear and professional.'}];
@@ -283,14 +283,14 @@ async function speak(t,msg){
 // The phone's own voice. Some phones drop speech that follows a cancel, or that nothing keeps hold of, so both are avoided.
 let said=[],watch=0;
 function phone(t,msg){
- const S=speechSynthesis,vs=S.getVoices(),want=VOICE.toLowerCase(),v=vs.find(x=>x.lang.toLowerCase()===want)||vs.find(x=>x.lang.toLowerCase().startsWith(want.slice(0,2)));
+ const S=speechSynthesis,vs=S.getVoices(),tongue=sayIn&&sayIn!==LANG?{pt:'pt-PT',en:'en-GB'}[sayIn]:VOICE,want=tongue.toLowerCase(),v=vs.find(x=>x.lang.toLowerCase()===want)||vs.find(x=>x.lang.toLowerCase().startsWith(want.slice(0,2)));
  let began=false;const no=()=>{endTalk();if(!began)msg.textContent='Your phone did not play the voice. Turn off silent mode, turn the volume up and press again, or show them the words.'};
- said=(t.match(/[^.!?\n]+[.!?]*\s*/g)||[t]).filter(x=>x.trim()).map(x=>{const u=new SpeechSynthesisUtterance(x.trim());if(v){u.voice=v;u.lang=v.lang}else u.lang=VOICE;u.volume=1;u.onstart=()=>{began=true;clearTimeout(watch);msg.textContent='Speaking…'};u.onerror=e=>{if(!/interrupted|canceled/.test(e.error))no()};return u});
+ said=(t.match(/[^.!?\n]+[.!?]*\s*/g)||[t]).filter(x=>x.trim()).map(x=>{const u=new SpeechSynthesisUtterance(x.trim());if(v){u.voice=v;u.lang=v.lang}else u.lang=tongue;u.volume=1;u.onstart=()=>{began=true;clearTimeout(watch);msg.textContent='Speaking…'};u.onerror=e=>{if(!/interrupted|canceled/.test(e.error))no()};return u});
  if(said.length)said.at(-1).onend=()=>{endTalk();if([inLang('Speaking…'),'Speaking…'].includes(msg.textContent))msg.textContent=''};
  S.resume();said.forEach(u=>S.speak(u));msg.textContent='Starting the voice…';clearTimeout(watch);watch=setTimeout(no,2500)}
 try{window.speechSynthesis?.getVoices()}catch{}
 function hush(){spk++;endTalk();quiet();clearTimeout(watch);try{tts?.stop();const S=window.speechSynthesis;if(S&&(S.speaking||S.pending))S.cancel()}catch{}}
-function sayPick(i){stopLive();begin();taps++;line=picks[i].title;$('said').textContent=line;cur={mode,words:$('words').value.trim(),example,pick:i};
+function sayPick(i){stopLive();begin();taps++;line=picks[i].title;sayIn=picks[i].lang||'';$('said').textContent=line;cur={mode,words:$('words').value.trim(),example,pick:i};
  if(!example){past=[...past.filter(x=>x!==cur.words),cur.words].slice(-20);save('fw-recent',past)}
  show('s3');$('s3').scrollIntoView({block:'center'});speak(line,$('saidMsg'))}
 $('again').onclick=()=>speak(line,$('saidMsg'));$('hush').onclick=hush;
@@ -335,7 +335,7 @@ async function livePicks(w){
 }
 async function guess(){
  const w=$('words').value.trim();if(busy)return;if(!w)return say('Add a few words first.');
- if(!sample){if(mode==='say'){stopLive();const r=window.sentences(w),left=r.picks.filter(x=>!refused.includes(x));picks=(left.length?left:r.picks).map(x=>({title:x,prompt:x}));example=false;cur=null;$('eg').hidden=true;drawPicks();drawUnclear(r.unclear,w);show('s2');readPicks();return say(left.length?'':'Those are all my ideas. Add or change a word to get new ones.')}return say('Asking needs an AI. Connect one in Settings, or choose Say something.')}
+ if(!sample){if(mode==='say'){stopLive();const r=window.sentences(w),left=r.picks.filter(x=>!refused.includes(x));picks=(left.length?left:r.picks).map(x=>({title:x,prompt:x,lang:r.lang}));example=false;cur=null;$('eg').hidden=true;drawPicks();drawUnclear(r.unclear,w);show('s2');readPicks();return say(left.length?'':'Those are all my ideas. Add or change a word to get new ones.')}return say('Asking needs an AI. Connect one in Settings, or choose Say something.')}
  begin();stopLive();$('tags').classList.remove('stale');$('picks').classList.add('stale');note('');busy=true;$('ask').disabled=true;cur=null;if(example)show();else show('s2');say('Working out what you mean…');
  const job=++n;
  try{
