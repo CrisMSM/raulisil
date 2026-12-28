@@ -194,7 +194,7 @@ function classify(s,c){
  const order=['left','right','up'].sort((a,b)=>near[b]-near[a]),top=order[0];
  /* A box the person has just said no to needs a much clearer look */
  const least=refused.includes(top)?.85:hold.dir===top?.28:top==='up'?.34:.42;
- const best=v[top]>least&&near[top]>.6&&near[top]-near[order[1]]>.12?top:null;
+ const best=v[top]>least&&near[top]>.6&&near[top]-near[order[1]]>(hold.dir===top?.04:.12)?top:null;
  /* While resting near the middle, follow slow head drift */
  if(Math.max(v.left,v.right,v.up)<.25)for(const k of ['x','y']){const by=(s[k]-c.mid[k])*.01;for(const p of ['mid','left','right','up'])c[p][k]+=by}
  return best;
@@ -210,7 +210,7 @@ function sample(b){
 }
 const ORDER=['mid','left','right','up','down'];
 let retry;
-function startCal(){pend=null;clearTimeout(retry);cal={i:0,t:0,got:[],out:{},tries:0};show('cal');calPaint()}
+function startCal(){pend=null;clearTimeout(retry);cal={i:0,t:0,got:[],out:{},tries:0,back:0,guess:[]};show('cal');calPaint()}
 function calPaint(again){
  setTiles('','','','');const k=ORDER[cal.i];
  for(const d of DIRS)$(d).classList.toggle('target',d===k);
@@ -218,23 +218,32 @@ function calPaint(again){
  speak(t('say_'+k));
  $('said').textContent=k==='mid'?t('look_here'):'';$('hint').textContent=(again?t('missed')+' ':'')+t('setting_up',{a:cal.i+1,b:5});
 }
-/* The setup waits until it has clearly seen each look, and repeats only the one it missed */
+/* The setup waits until it has clearly seen each look. If it misses one, the middle may have been read wrongly, so it takes
+   the middle again, then accepts smaller looks. If left or right still cannot be seen, it is worked out from the other one,
+   so nobody gets stuck. */
 const CLEAR={left:.08,right:.08,up:.06,down:.15};
 function signal(k,s){const m=cal.out.mid;return k==='left'?m.x-s.x:k==='right'?s.x-m.x:k==='up'?s.y-m.y:s.blink-m.blink}
 function calTick(dt){
  cal.t+=dt;if(cal.t<2.6)return;
  const k=ORDER[cal.i],now=cal.got.filter(s=>s.at>cal.t-.9),med=f=>{const a=now.map(f).sort((p,q)=>p-q);return a[a.length>>1]};
- const steady=now.length>3&&now.at(-1).at-now[0].at>.5;
- const ok=steady&&(k==='mid'||now.filter(s=>signal(k,s)>=CLEAR[k]).length>=now.length*.8);
+ const steady=now.length>2&&now.at(-1).at-now[0].at>.4,side=k==='left'||k==='right'||k==='up',least=CLEAR[k]*(side?cal.tries?.5:1:1);
+ const ok=steady&&(k==='mid'||now.filter(s=>signal(k,s)>=least).length>=now.length*(cal.tries&&side?.6:.8));
  if(!ok){
-  if(cal.t<9)return;
+  if(cal.t<(side?7:9))return;
+  if(side&&cal.got.length){
+   if(!cal.tries){cal.tries=1;cal.back=cal.i;cal.i=0;cal.t=0;cal.got=[];return calPaint(true)}
+   if(k!=='up'&&!cal.guess.length){cal.guess.push(k);cal.i++;cal.t=0;cal.got=[];cal.tries=0;beep(880);return calPaint()}
+  }
   if(++cal.tries>3)return fail(!cal.got.length?t('fail_face'):k==='down'?t('fail_closed'):k==='mid'?t('fail_face'):t('fail_look',{list:NAME(k)}));
   cal.t=0;cal.got=[];return calPaint(true);
  }
  cal.out[k]={x:med(s=>s.x),y:med(s=>s.y),blink:med(s=>s.blink)};
- cal.i++;cal.t=0;cal.got=[];cal.tries=0;beep(880);
+ cal.t=0;cal.got=[];beep(880);
+ if(k==='mid'&&cal.back){cal.i=cal.back;cal.back=0;return calPaint()}
+ cal.i++;cal.tries=0;
  if(cal.i<5)return calPaint();
- const c=cal.out;cal=null;
+ const c=cal.out;for(const g of cal.guess){const o=c[g==='left'?'right':'left'];c[g]={x:2*c.mid.x-o.x,y:c.mid.y,blink:c.mid.blink}}
+ cal=null;
  const open=Math.max(c.mid.blink,c.left.blink,c.right.blink,c.up.blink);
  if(c.down.blink-open<.12)return fail(t('fail_closed'));
  c.blinkMax=(open+c.down.blink)/2;tell(t('say_open'));calib=c;smooth=null;settle('down');begin();
