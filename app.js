@@ -21,7 +21,7 @@ async function useLanguage(code){
 
 let lost=false,slip=0,rest=0,shut=0,page=0,menu=0,shown=[],painted='',usingCam=false,mode='home';
 let test=null,cal=null,calib=null,smooth=null,lastSample=0;
-let hold={dir:null,t:0},armed=true,last=performance.now();
+let hold={dir:null,t:0},armed=true,last=performance.now(),lastDir=null,turn=0,stuck=0;
 
 function show(name){mode=name;$('menuBtn').disabled=name!=='words';for(const id of ['home','stage','result'])$(id).hidden=id!==(['words','test','cal','paused'].includes(name)?'stage':name);$('cam').classList.toggle('off',!(usingCam&&!$('stage').hidden))}
 function speak(text){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=L.speech;speechSynthesis.speak(u)}catch{}}
@@ -97,11 +97,16 @@ function step(dir,dt){
  /* Forgive a flicker of up to 0.3 seconds */
  if(armed&&hold.dir&&dir!==hold.dir&&(slip+=dt)<.3)return;
  slip=0;
- if(!dir){rest+=dt;if(rest>.5)armed=true;hold={dir:null,t:0}}
+ /* After a choice, looking somewhere new counts straight away. Choosing the same box again needs a rest in the middle first,
+    so nobody chooses twice by looking too long, and the page says so instead of seeming stuck. */
+ if(!armed&&dir){
+  if(dir!==lastDir){stuck=0;if((turn+=dt)>.3)armed=true}
+  else{turn=0;if((stuck+=dt)>1.2&&mode==='words')$('hint').textContent=t('say_mid')}}
+ if(!dir){if(stuck>1.2&&mode==='words')paint();turn=stuck=0;rest+=dt;if(rest>.5)armed=true;hold={dir:null,t:0}}
  else if(armed){
   if(hold.dir!==dir)hold={dir,t:0};
   hold.t+=dt;
-  if(hold.t>=+$('dwell').value){armed=false;rest=0;hold={dir:null,t:0};choose(dir)}
+  if(hold.t>=+$('dwell').value){armed=false;rest=turn=stuck=0;lastDir=dir;hold={dir:null,t:0};choose(dir)}
  }
  const p=hold.t/+$('dwell').value;
  for(const d of DIRS){const on=d===hold.dir;$(d).classList.toggle('lit',on&&p>.4&&!$(d).classList.contains('target'));$(d).querySelector('i').style.transform=`scaleX(${on?p:0})`}
@@ -231,11 +236,11 @@ let polled=0,ended=false,jumped=false;
   }
   /* If the choices change by themselves, redraw only while the eyes are resting */
   if(mode==='words'&&!menu&&!hold.dir&&now-polled>300){polled=now;if(look()!==painted)paint()}
-  if(mode==='paused'){shut=d==='blink'||d==='down'?shut+dt:0;if(shut>3){shut=0;jumped=true;armed=false;rest=0;tell(t('say_open'));show('words');paint()}}else
+  if(mode==='paused'){shut=d==='blink'||d==='down'?shut+dt:0;if(shut>3){shut=0;jumped=true;armed=false;rest=0;lastDir='down';hold={dir:null,t:0};tell(t('say_open'));show('words');paint()}}else
   /* A normal blink is ignored; eyes kept closed count as a choice */
   if(d==='blink'){shut+=dt;if(shut>.35)step('down',dt);
    /* Eyes kept closed for 3 seconds, or longer with a long hold time, go straight to the menu, wherever the person is */
-   if(shut>menuAfter()&&mode==='words'&&!jumped){jumped=true;armed=false;rest=0;page=0;menu=1;tell(t('say_open')+' '+t('menu'));paint()}}else{if(d!==null||shut)jumped=false;shut=0;step(d,dt)}
+   if(shut>menuAfter()&&mode==='words'&&!jumped){jumped=true;armed=false;rest=0;lastDir='down';hold={dir:null,t:0};page=0;menu=1;tell(t('say_open')+' '+t('menu'));paint()}}else{if(d!==null||shut)jumped=false;shut=0;step(d,dt)}
  }
  requestAnimationFrame(tick);
 })();
