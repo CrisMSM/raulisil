@@ -47,7 +47,9 @@ source??={
 /* The bottom box is closed eyes with the camera, and an ordinary button without it */
 const PLAIN={close_more:'more',close_menu:'menu',close_settings:'settings',close_back:'go_back',paused_help:'resume'};
 const down=k=>t(usingCam?k:PLAIN[k]);
-function setTiles(l,u,r,d){[l,u,r,d].forEach((text,i)=>$(DIRS[i]).querySelector('span').textContent=text)}
+/* Long sentences get slightly smaller letters, so that the whole sentence always fits beside the dot */
+function fit(d){const e=$(d),s=e.querySelector('span');e.style.fontSize='';let f=parseFloat(getComputedStyle(e).fontSize);const c=getComputedStyle(e),high=e.clientHeight-parseFloat(c.paddingTop)-parseFloat(c.paddingBottom),wide=e.clientWidth-parseFloat(c.paddingLeft)-parseFloat(c.paddingRight);while(f>14&&(s.offsetHeight>high||s.scrollWidth>wide))e.style.fontSize=--f+'px'}
+function setTiles(l,u,r,d){[l,u,r,d].forEach((text,i)=>{$(DIRS[i]).querySelector('span').textContent=text;if(!$('stage').hidden)fit(DIRS[i])})}
 const look=()=>JSON.stringify([source.title(),source.hint(),source.options().map(x=>x.label)]);
 const menuAfter=()=>3;
 /* Closed eyes never need longer than 1.4 seconds, so there is time to open them before the menu */
@@ -113,11 +115,11 @@ function answer(yes,open){
  refused=[];page=0;settle(dir);if(!c.quiet&&sentence(c))tell(c.label);c.run();paint();
 }
 /* Two wrong choices in a row: the head or the phone has moved. One short look at the middle puts every direction right again. */
-function refocus(open){nos=0;refused=[];fix={t:0,got:[]};setTiles('','','','');$('said').textContent=t('look_here');$('hint').textContent='';speak((open?'':t('say_open')+' ')+t('say_mid'))}
+function refocus(open){nos=0;refused=[];fix={t:0,got:[]};setTiles('','','','');$('said').textContent=t('look_dot');$('hint').textContent='';$('grid').classList.add('mid');speak((open?'':t('say_open')+' ')+t('dot_mid'))}
 function fixTick(dt){
  fix.t+=dt;if(fix.t<3)return;
  const got=fix.got.filter(s=>s.at>fix.t-1.2&&s.blink<=calib.blinkMax);if(got.length<3)return;
- fix=null;centre=got;recentre();calib.old=null;smooth=null;settle('down');beep(880);paint();
+ fix=null;$('grid').classList.remove('mid');centre=got;recentre();calib.old=null;smooth=null;settle('down');beep(880);paint();
 }
 /* One slow blink is yes, two blinks are no, and so is keeping the eyes closed. One quick blink is only a natural blink and is ignored.
    People who cannot blink on purpose can wait: no answer still means yes. */
@@ -161,7 +163,8 @@ function step(dir,dt){
   if(hold.t>=need(dir)){settle(dir);choose(dir)}
  }
  const p=hold.dir?hold.t/need(hold.dir):0;
- for(const d of DIRS){const on=d===hold.dir;$(d).classList.toggle('lit',on&&p>.4&&!$(d).classList.contains('target'));$(d).querySelector('i').style.transform=`scaleX(${on?p:0})`}
+ for(const d of DIRS){const on=d===hold.dir;$(d).classList.toggle('lit',on&&p>.4&&!$(d).classList.contains('target'));$(d).querySelector('i').style.transform=`scaleX(${on?p:0})`;$(d).style.setProperty('--p',on?p:0)}
+ $('grid').classList.toggle('asking',!!pend);
 }
 
 /* Accuracy test: 12 directions in a random order, 9 seconds each */
@@ -241,14 +244,15 @@ function startCal(){pend=fix=null;nos=0;clearTimeout(retry);cal={i:0,t:0,got:[],
 function calPaint(again){
  setTiles('','','','');const k=ORDER[cal.i];
  for(const d of DIRS)$(d).classList.toggle('target',d===k);
- if(k!=='mid')$(k).querySelector('span').textContent=k==='down'?t('close_until_open'):phone?t('edge_'+k):t('look_here');
- speak(t('say_'+k));
- $('said').textContent=k==='mid'?t('look_here'):'';$('hint').textContent=(again?t('missed')+' ':'')+t('setting_up',{a:cal.i+1,b:5});
+ if(k!=='mid')$(k).querySelector('span').textContent=k==='down'?t('close_until_open'):t('look_dot');
+ $('grid').classList.toggle('mid',k==='mid');
+ speak(t(k==='down'?'say_down':'dot_'+k));
+ $('said').textContent=k==='mid'?t('look_dot'):'';$('hint').textContent=(again?t('missed')+' ':'')+t('setting_up',{a:cal.i+1,b:5});
 }
 /* The setup waits until it has clearly seen each look. If it misses one, the middle may have been read wrongly, so it takes
    the middle again, then accepts smaller looks. If left or right still cannot be seen, it is worked out from the other one,
    so nobody gets stuck. */
-const CLEAR={left:.08,right:.08,up:.06,down:.15};
+const CLEAR={left:.06,right:.06,up:.04,down:.15};
 function signal(k,s){const m=cal.out.mid;return k==='left'?m.x-s.x:k==='right'?s.x-m.x:k==='up'?s.y-m.y:s.blink-m.blink}
 function calTick(dt){
  cal.t+=dt;if(cal.t<2.6)return;
@@ -276,7 +280,7 @@ function calTick(dt){
  c.blinkMax=(open+c.down.blink)/2;tell(t('say_open'));calib=c;smooth=null;settle('down');begin();
 }
 function fail(msg){cal=null;show('home');if(usingCam){msg+=' '+t('retry');speak(msg);clearTimeout(retry);retry=setTimeout(startCal,10000)}$('msg').textContent=msg;$('start').disabled=false}
-function begin(){pend=fix=null;nos=0;refused=[];source.begin?source.begin():source.restart();page=0;menu=0;show('words');paint()}
+function begin(){pend=fix=null;nos=0;$('grid').classList.remove('mid');refused=[];source.begin?source.begin():source.restart();page=0;menu=0;show('words');paint()}
 
 let lm;
 async function startCam(){
@@ -349,9 +353,9 @@ addEventListener('keydown',e=>{if(!ended&&KEY[e.key]&&!$('stage').hidden&&e.targ
 $('start').onclick=startCam;
 $('keys').onclick=()=>{wake();begin()};
 for(const d of DIRS){$(d).onclick=()=>press(d);$(d).onkeydown=e=>{if(!e.repeat&&(e.key==='Enter'||e.key===' ')){e.preventDefault();press(d)}}}
-$('menuBtn').onclick=()=>{pend=fix=null;menu=menu?0:1;paint()};$('again').onclick=startTest;$('toWords').onclick=begin;
+$('menuBtn').onclick=()=>{pend=fix=null;$('grid').classList.remove('mid');menu=menu?0:1;paint()};$('again').onclick=startTest;$('toWords').onclick=begin;
 $('quit').onclick=()=>{const s=$('cam').srcObject;if(s)s.getTracks().forEach(t=>t.stop());$('cam').srcObject=null;speechSynthesis.cancel();ended=true;clearTimeout(retry);if(onClose)onClose();else location.reload()};
-if(location.hash==='#selftest')window.eye={sample,startCal,startTest,cam:()=>{usingCam=true},state:()=>({armed,mode,title:source.title(),menu,calib})};
+if(location.hash==='#selftest')window.eye={setTiles,sample,startCal,startTest,cam:()=>{usingCam=true},state:()=>({armed,mode,title:source.title(),menu,calib})};
 
 let saved;try{saved=localStorage.getItem('language')}catch{}
 const first=source.language||[new URLSearchParams(location.search).get('lang'),saved,navigator.language?.slice(0,2),'en'].find(c=>LANGS[c]);
