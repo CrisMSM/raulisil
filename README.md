@@ -17,6 +17,19 @@ Raulisil exists for **accessibility first**: people who find speaking, typing or
 
 Anyone may also use it to **work faster with fewer words**, at home or in their job. That is welcome, as long as it never makes the tool worse for the people it was made for.
 
+### Who it may help
+
+None of this has been tested with these groups yet. It is where we hope to be useful, and where we need advice.
+
+| Person | Where to start | What may get in the way |
+|---|---|---|
+| After a stroke | Tap words, one switch or eyes | Aphasia can make words themselves hard, and pictures are not included yet. Some people lose part of their vision. |
+| Cerebral palsy | One switch, or eyes if movements are steady | Head movement and involuntary eye movement can confuse the camera |
+| Temporary loss of speech or hand use, such as after surgery or an injury | Whichever way is easiest that day | Tiredness, medicines, lying flat |
+| Older people | Tap words, with large buttons | Glasses, drooping eyelids, small phone screens |
+| Blind people | Full app: one switch with choices read aloud | Eye control is not suitable, because you need to see the choices |
+| Deaf people who cannot easily speak or use their hands | Any way | Choices made by eye also flash the screen. It does not translate sign language. |
+
 It is a gift, not a product. **Please do not sell it.** The licence does not ban business use, because open source licences cannot. It does require anyone who shares or hosts a changed version to publish their code under the same terms, so improvements stay free for everyone.
 
 **Status: early prototype.** So far one person has tried it, with some missed left and right looks. We need testers, translators and people who use communication aids every day.
