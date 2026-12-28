@@ -7,7 +7,7 @@ A free, open source way to say things with very few words, for people who find s
 | [Raulisil](https://crismsm.github.io/raulisil/), `index.html` | The full app. A few words become a sentence to speak. Every way of using it, including eyes. English for now. |
 | [Morgado](https://crismsm.github.io/raulisil/eyes.html), `eyes.html` | Eyes only, with a fixed set of words. English and Portuguese. |
 
-This project is called Raulisil and holds both apps. Both work with no AI. Raulisil can also connect to an AI of your choice for full sentences and next words. See Settings in the app.
+This project is called Raulisil and holds both apps. Both work with no AI. On its own, Raulisil makes sentences from a few hundred everyday English words, even with the vowels left out, and speaks anything else as typed. It can also connect to an AI of your choice for fuller sentences, next words, other languages and answers. See Settings in the app.
 
 **[Try Raulisil](https://crismsm.github.io/raulisil/)**, the full app, or **[try Morgado](https://crismsm.github.io/raulisil/eyes.html)**, eyes only.
 

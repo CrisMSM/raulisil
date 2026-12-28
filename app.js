@@ -21,7 +21,7 @@ async function useLanguage(code){
 
 let lost=false,slip=0,rest=0,shut=0,page=0,menu=0,shown=[],painted='',usingCam=false,mode='home';
 let test=null,cal=null,calib=null,smooth=null,lastSample=0;
-let hold={dir:null,t:0},armed=true,keyDir=null,last=performance.now();
+let hold={dir:null,t:0},armed=true,last=performance.now();
 
 function show(name){mode=name;$('menuBtn').disabled=name!=='words';for(const id of ['home','stage','result'])$(id).hidden=id!==(['words','test','cal','paused'].includes(name)?'stage':name);$('cam').classList.toggle('off',!(usingCam&&!$('stage').hidden))}
 function speak(text){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=L.speech;speechSynthesis.speak(u)}catch{}}
@@ -42,18 +42,21 @@ source??={
  hint:()=>spoken?t('said_aloud'):picked.length&&(!WORDS[picked[0]].next||picked.length===2)?t('which'):'',
  canRepeat:()=>!!spoken,repeat(){tell(spoken)},remove(){picked.pop()},restart(){picked=[];spoken=''}
 };
+/* The bottom box is closed eyes with the camera, and an ordinary button without it */
+const PLAIN={close_more:'more',close_menu:'menu',close_settings:'settings',close_back:'go_back',paused_help:'resume'};
+const down=k=>t(usingCam?k:PLAIN[k]);
 function setTiles(l,u,r,d){[l,u,r,d].forEach((text,i)=>$(DIRS[i]).querySelector('span').textContent=text)}
 const look=()=>JSON.stringify([source.title(),source.hint(),source.options().map(x=>x.label)]);
 function paint(){
  for(const d of DIRS)$(d).classList.remove('target');
  if(menu){
-  const m=[[t('go_back'),t(source.canRepeat()?'say_again':'remove_word'),t('start_again'),t('close_settings')],
-   [t('go_back'),t('test'),t('setup'),t('close_more')],
-   [t('slower'),t('faster'),t('pause'),t('close_back')]][menu-1];
+  const m=[[t('go_back'),t(source.canRepeat()?'say_again':'remove_word'),t('start_again'),down('close_settings')],
+   [t('go_back'),t('test'),t('setup'),down('close_more')],
+   [t('slower'),t('faster'),t('pause'),down('close_back')]][menu-1];
   setTiles(...m);$('said').textContent=t(menu===1?'menu':'settings');$('hint').textContent=menu===3?t('hold_seconds',{n:(+$('dwell').value).toFixed(1)}):'';return}
  const o=source.options(),n=Math.max(1,Math.ceil(o.length/3));page%=n;shown=o.slice(page*3,page*3+3);painted=look();
- setTiles(shown[0]?.label||'',shown[1]?.label||'',shown[2]?.label||'',t(n>1?'close_more':'close_menu'));
- $('said').textContent=source.title()||t('look_word');$('hint').textContent=source.hint();
+ setTiles(shown[0]?.label||'',shown[1]?.label||'',shown[2]?.label||'',down(n>1?'close_more':'close_menu'));
+ $('said').textContent=source.title()||t(usingCam?'look_word':phone?'hold_box':'hold_key');$('hint').textContent=[source.hint(),n>1?t('count',{a:page+1,b:n}):''].filter(Boolean).join(' · ');
 }
 /* Tell people in four ways, so nobody depends on hearing: a sound, a voice,
    one bright flash (noticeable through closed eyelids) and a vibration where the phone allows it */
@@ -61,14 +64,14 @@ function flash(){$('flash').getAnimations().forEach(a=>a.cancel());$('flash').an
 function tell(text){beep();flash();speak(text)}
 function setDwell(by){const e=$('dwell');e.value=+e.value+by}
 /* Pause keeps the camera on, so eyes alone can start it again */
-function pause(){show('paused');shut=0;setTiles('','','',t('paused_help'));$('said').textContent=t('paused');$('hint').textContent='';step(null,0)}
+function pause(){show('paused');shut=0;setTiles('','','',down('paused_help'));$('said').textContent=t('paused');$('hint').textContent='';step(null,0)}
 function choose(dir){
  if(mode==='test')return testPick(dir);
  if(mode==='result'){if(dir==='left')startTest();if(dir==='right')begin();return}
  if(mode!=='words')return;
  const n=Math.max(1,Math.ceil(source.options().length/3));
  if(menu){
-  if(dir==='down'){menu=(menu+1)%4;tell(t('say_open')+' '+t(menu?'settings':'say_words'));return paint()}
+  if(dir==='down'){menu=(menu+1)%4;tell((usingCam?t('say_open')+' ':'')+t(menu?'settings':'say_words'));return paint()}
   const label=$(dir).querySelector('span').textContent;
   if(menu===3&&dir!=='right'){tell(label);setDwell(dir==='left'?.2:-.2);return paint()}
   const was=menu;menu=0;if(was===1&&dir==='up'&&source.canRepeat()){source.repeat();return paint()}
@@ -80,7 +83,7 @@ function choose(dir){
   if(was===3)return pause();
   return paint();
  }
- if(dir==='down'){if(page<n-1)page++;else{page=0;menu=1}tell(t('say_open')+' '+t(menu?'menu':'say_more'));return paint()}
+ if(dir==='down'){if(page<n-1)page++;else{page=0;menu=1}tell((usingCam?t('say_open')+' ':'')+t(menu?'menu':'say_more'));return paint()}
  const c=shown[DIRS.indexOf(dir)];if(!c?.label)return;
  page=0;if(c.quiet){beep();flash()}else tell(c.label);
  c.run();paint();
@@ -184,6 +187,7 @@ async function startCam(){
  $('start').disabled=true;$('msg').textContent=t('loading');
  try{
   if(!usingCam){
+   if(!navigator.mediaDevices?.getUserMedia)throw new Error('no camera support');
    if(!lm){
     const {FaceLandmarker}=await import(at('vendor/vision.js'));
     const files={wasmLoaderPath:at('vendor/vision_wasm_internal.js'),wasmBinaryPath:at('vendor/vision_wasm_internal.wasm')};
@@ -206,7 +210,7 @@ async function startCam(){
   $('msg').textContent='';startCal();
  }catch(e){
   const s=$('cam').srcObject;if(s)s.getTracks().forEach(t=>t.stop());usingCam=false;
-  fail(e.name==='NotAllowedError'?t('camera_blocked'):e.name==='NotFoundError'?t('camera_none'):t('load_failed')+' ('+e.message+')');
+  fail(e.name==='NotAllowedError'?t('camera_blocked'):e.name==='NotFoundError'?t('camera_none'):e.name==='NotReadableError'?t('camera_busy'):!navigator.mediaDevices?.getUserMedia?t('camera_unsupported'):t('load_failed'));
  }
 }
 
@@ -217,7 +221,7 @@ let polled=0,ended=false;
  if(cal)calTick(dt);
  if(mode==='test')testTick(dt);
  if(['words','test','result','paused'].includes(mode)){
-  let d=keyDir;
+  let d=null;
   if(!d&&usingCam&&calib){
    if(now-lastSample>500)smooth=null;
    d=smooth?classify(smooth,calib):null;
@@ -232,14 +236,16 @@ let polled=0,ended=false;
  requestAnimationFrame(tick);
 })();
 
+/* A key or a tap chooses at once. The short gap stops a shaky hand choosing twice. */
+let pressed=0;
+function press(d){if(ended)return;const now=performance.now();if(now-pressed<400)return;pressed=now;
+ if(mode==='paused'){armed=false;rest=0;show('words');return paint()}
+ if(['words','test','result'].includes(mode))choose(d)}
 const KEY={ArrowLeft:'left',ArrowUp:'up',ArrowRight:'right',ArrowDown:'down'};
-addEventListener('keydown',e=>{if(KEY[e.key]&&!$('stage').hidden&&e.target.id!=='dwell'){e.preventDefault();keyDir=KEY[e.key]}});
-addEventListener('keyup',e=>{if(KEY[e.key]===keyDir)keyDir=null});
-addEventListener('blur',()=>keyDir=null);
+addEventListener('keydown',e=>{if(!ended&&KEY[e.key]&&!$('stage').hidden&&e.target.id!=='dwell'){e.preventDefault();if(!e.repeat)press(KEY[e.key])}});
 $('start').onclick=startCam;
-$('keys').onclick=()=>{wake();begin();$('said').textContent=t(phone?'hold_box':'hold_key')};
-for(const d of DIRS){$(d).onpointerdown=()=>keyDir=d;$(d).oncontextmenu=e=>e.preventDefault()}
-for(const e of ['pointerup','pointercancel'])addEventListener(e,()=>keyDir=null);
+$('keys').onclick=()=>{wake();begin()};
+for(const d of DIRS){$(d).onclick=()=>press(d);$(d).onkeydown=e=>{if(!e.repeat&&(e.key==='Enter'||e.key===' ')){e.preventDefault();press(d)}}}
 $('menuBtn').onclick=()=>{menu=menu?0:1;paint()};$('again').onclick=startTest;$('toWords').onclick=begin;
 $('quit').onclick=()=>{const s=$('cam').srcObject;if(s)s.getTracks().forEach(t=>t.stop());$('cam').srcObject=null;speechSynthesis.cancel();ended=true;clearTimeout(retry);if(onClose)onClose();else location.reload()};
 if(location.hash==='#selftest')window.eye={sample,startCal,startTest,cam:()=>{usingCam=true},state:()=>({mode,title:source.title(),menu,calib})};

@@ -72,7 +72,7 @@ summary{cursor:pointer;font-weight:700;min-height:56px;padding-block:10px}
 <div id="unclear" role="group" aria-label="Unclear words"></div>
 <div id="tags" role="group" aria-label="Suggested tags"></div>
 <div class="grid2" style="margin-top:14px"><button class="go wide" id="ask" data-scan>Find my sentence</button><button class="wide" id="mic" hidden data-scan>Dictate</button><button id="undo" data-scan>Remove last word</button><button id="clear" data-scan>Clear</button><button class="wide" id="how" data-scan>Change how I use it</button></div>
-<p class="dim" style="margin:12px 0 0">This is a prototype. Never rely on it in an emergency: call 999.</p>
+<p class="dim" style="margin:12px 0 0">This is a prototype. Never rely on it in an emergency: call your emergency number, such as 999 or 112.</p>
 <p class="dim" style="margin:12px 0 0">Named with love after two dear cousins, who were deaf and taught me early that everyone deserves to be understood.</p>
 <p id="msg" role="status" style="margin:12px 0 0"></p>
 </section>
@@ -107,7 +107,7 @@ summary{cursor:pointer;font-weight:700;min-height:56px;padding-block:10px}
 <button id="autoB" aria-pressed="false" style="width:100%">Always open in one switch mode: off</button><p class="dim" style="margin:10px 0 24px">Leave this off unless the person uses one switch every day. When it is off, the app always opens in a normal mode, with reading aloud off.</p>
 <button id="asNew" style="width:100%;margin-bottom:24px">Show the first screen, as a new person sees it</button>
 <details id="aiBox"><summary>Smarter guesses: connect an AI (optional)</summary>
-<p class="dim">Without an AI you can still build and speak your words. Connect one for full sentences, next words and answers. It works with services that use the common "chat completions" format, or with a model running on your own computer.</p>
+<p class="dim">Without an AI it makes sentences from everyday English words, and speaks anything else as you typed it. Connect one for fuller sentences, next words, other languages and answers. It works with services that use the common "chat completions" format, or with a model running on your own computer.</p>
 <label for="aiUrl">Web address</label><input id="aiUrl" autocomplete="off" placeholder="http://localhost:11434/v1">
 <label for="aiModel" style="margin-top:14px">Model name</label><input id="aiModel" autocomplete="off">
 <label for="aiKey" style="margin-top:14px">Key, if it needs one</label><input id="aiKey" type="password" autocomplete="off">
@@ -187,11 +187,11 @@ select{font:inherit;color:inherit;background:var(--bg);border:2px solid var(--in
 </main>
 <main id="stage" hidden>
 <div id="grid">
-<div class="tile" id="up"><i></i><span></span></div>
-<div class="tile" id="left"><i></i><span></span></div>
+<div class="tile" id="up" role="button" tabindex="0"><i></i><span></span></div>
+<div class="tile" id="left" role="button" tabindex="0"><i></i><span></span></div>
 <div id="mid"><p id="said" aria-live="polite"></p><p id="hint"></p></div>
-<div class="tile" id="right"><i></i><span></span></div>
-<div class="tile" id="down"><i></i><span></span></div>
+<div class="tile" id="right" role="button" tabindex="0"><i></i><span></span></div>
+<div class="tile" id="down" role="button" tabindex="0"><i></i><span></span></div>
 </div>
 <div id="foot">
 <button id="menuBtn" data-t="menu"></button><button id="quit" data-t="stop"></button>
@@ -210,6 +210,7 @@ select{font:inherit;color:inherit;background:var(--bg);border:2px solid var(--in
 <video id="cam" class="off" playsinline muted autoplay></video>
 </template>
 <script src="ai.js"></script>
+<script src="sentences.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i),load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
@@ -220,7 +221,7 @@ const place=()=>{const z=Intl.DateTimeFormat().resolvedOptions().timeZone||'unkn
 let picks=EG,example=true,start=0,taps=0,orig='',secs=0,cur=null,busy=false,sample=null,mode='say',scan=false,timer=0,idx=-1,log=load('fw-log',[]),refused=[],n=0,canSearch=false,facts={},qs=[],qn=0,turns=[],tagT=0,tagCtl=null,tagOff=0,liveT=0,liveCtl=null,tries=0,retryT=0,runCtl=null,mcp=null,asked=false,mem=load('fw-mem',[]),past=load('fw-recent',[]);
 const about=()=>(mem.join('. ')+'. '+$('ctx').value).slice(0,3000);
 $('ctx').value=load('fw-ctx','');$('ctx').oninput=()=>save('fw-ctx',$('ctx').value);
-const ERR={not_granted:'The AI refused the key. Check it in Settings.',rate_limited:'Too many requests just now. Wait a minute and try again.',invalid_json:'That guess came back garbled. Please try again.'};
+const ERR={not_granted:'The AI refused the key. Check it in Settings.',unreachable:'Could not reach the AI. Check your internet and try again.',rate_limited:'Too many requests just now. Wait a minute and try again.',invalid_json:'That guess came back garbled. Please try again.'};
 // Read aloud: private cues so nobody has to see the screen. They never talk over the sentence meant for other people.
 let aud=load('fw-aud',false)===true,woke=false,cueOn=false,cueEnd=0,cueT=0,cueU=null,talking=false,talkT=0,armed='',actx=null;
 const vSyn=()=>window.speechSynthesis;
@@ -301,7 +302,7 @@ async function livePicks(w){
 }
 async function guess(){
  const w=$('words').value.trim();if(busy)return;if(!w)return say('Add a few words first.');
- if(!sample){if(mode==='say'){stopLive();picks=[{title:w,prompt:w}];example=false;cur=null;$('eg').hidden=true;drawPicks();show('s2');return say('')}return say('Asking needs an AI. Connect one in Settings, or choose Say something.')}
+ if(!sample){if(mode==='say'){stopLive();const r=window.sentences(w),left=r.picks.filter(x=>!refused.includes(x));picks=(left.length?left:r.picks).map(x=>({title:x,prompt:x}));example=false;cur=null;$('eg').hidden=true;drawPicks();drawUnclear(r.unclear,w);show('s2');readPicks();return say(left.length?'':'Those are all my ideas. Add or change a word to get new ones.')}return say('Asking needs an AI. Connect one in Settings, or choose Say something.')}
  begin();stopLive();$('tags').classList.remove('stale');$('picks').classList.add('stale');note('');busy=true;$('ask').disabled=true;cur=null;if(example)show();else show('s2');say('Working out what you mean…');
  const job=++n;
  try{
@@ -516,7 +517,7 @@ document.querySelectorAll('[data-rate]').forEach(b=>b.onclick=()=>{if(!cur||busy
 document.querySelectorAll('[data-pref]').forEach(b=>b.onclick=()=>{if(!cur)return;const eg=cur.example;if(!eg){log.push({...cur,pref:b.dataset.pref});save('fw-log',log);stats()}reset();say(eg?'That was the example, so it was not counted. Try your own words.':'Saved. Try another.');$('s1').scrollIntoView({block:'nearest'})});
 $('board').replaceChildren(...BOARD.map(w=>{const b=document.createElement('button');b.textContent=w;b.dataset.scan='';b.onclick=()=>{begin();taps++;refused=[];if(example&&['drnk cld pls','reply Sam yes Tuesday'].includes($('words').value))$('words').value='';$('words').value=($('words').value.trim()+' '+w).trim();chosen();cue('Added '+w);suggest()};return b}));
 function setMode(m){
- const change=m!==mode;mode=m;save('fw-mode',m);$('mSay').setAttribute('aria-pressed',m==='say');$('mAsk').setAttribute('aria-pressed',m==='ask');$('ask').textContent=m==='say'?'Find my sentence':'Guess my prompt';
+ const change=m!==mode;mode=m;save('fw-mode',m);$('mSay').setAttribute('aria-pressed',m==='say');$('mAsk').setAttribute('aria-pressed',m==='ask');$('ask').textContent=m==='say'?'Find my sentence':'Guess my prompt';if(change)setTimeout(()=>say(m==='ask'&&!sample?'Asking needs an AI. Connect one in Settings, or choose Say something.':''),0);
  if(example){picks=m==='say'?EGS:EG;$('words').value=m==='say'?'drnk cld pls':'reply Sam yes Tuesday';cur=null;$('eg').hidden=false;drawPicks();show('s2')}
  else if(change){picks=[];drawPicks();cur=null;show();if($('words').value.trim())suggest()}}
 $('mSay').onclick=()=>setMode('say');$('mAsk').onclick=()=>setMode('ask');
@@ -642,7 +643,7 @@ async function openEyes(){
  if(document.getElementById('eyes'))return;$('setup').hidden=true;view(false);setMode('say');if(example){reset();picks=[];drawPicks()}eyeStep=eyeGroup='';
  const host=document.createElement('div');host.id='eyes';host.style.cssText='position:fixed;inset:0;z-index:60;overflow:auto';const root=host.attachShadow({mode:'open'});root.append($('eyesView').content.cloneNode(true));document.body.append(host);document.body.style.overflow='hidden';
  const close=()=>{host.remove();document.body.style.overflow='';hush()};
- try{const {start}=await import(new URL('app.js?v=2',document.baseURI).href);await start(root,eyes,close)}catch(e){close();say('Eye control could not load. Check your internet and try again.')}}
+ try{const {start}=await import(new URL('app.js?v=5',document.baseURI).href);await start(root,eyes,close)}catch(e){close();say('Eye control could not load. Check your internet and try again.')}}
 (async()=>{
  const c=window.claude;if(!c?.use)return;
  c.use('sample').then(s=>{sample=s;s?.limits?.().then(l=>canSearch=!!l.webSearch).catch(()=>{});});

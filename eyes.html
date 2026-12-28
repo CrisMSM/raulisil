@@ -21,11 +21,11 @@
 </main>
 <main id="stage" hidden>
 <div id="grid">
-<div class="tile" id="up"><i></i><span></span></div>
-<div class="tile" id="left"><i></i><span></span></div>
+<div class="tile" id="up" role="button" tabindex="0"><i></i><span></span></div>
+<div class="tile" id="left" role="button" tabindex="0"><i></i><span></span></div>
 <div id="mid"><p id="said" aria-live="polite"></p><p id="hint"></p></div>
-<div class="tile" id="right"><i></i><span></span></div>
-<div class="tile" id="down"><i></i><span></span></div>
+<div class="tile" id="right" role="button" tabindex="0"><i></i><span></span></div>
+<div class="tile" id="down" role="button" tabindex="0"><i></i><span></span></div>
 </div>
 <div id="foot">
 <button id="menuBtn" data-t="menu"></button><button id="quit" data-t="stop"></button>
@@ -42,6 +42,6 @@
 </main>
 <div id="flash" aria-hidden="true"></div>
 <video id="cam" class="off" playsinline muted autoplay></video>
-<script type="module">import {start} from './app.js?v=2';start(document)</script>
+<script type="module">import {start} from './app.js?v=5';start(document)</script>
 </body>
 </html>

@@ -19,7 +19,7 @@ with sync_playwright() as p:
         g.wait_for_function('eye.state().mode=="cal"', timeout=60000)      # software and camera started
         g.evaluate(EYES); g.wait_for_function('eye.state().mode=="words"', timeout=60000)
         g.screenshot(path=f'/tmp/words-{f.stem}.png')
-        g.wait_for_timeout(400); assert not g.inner_text('#hint'); g.click('#menuBtn'); g.screenshot(path=f'/tmp/menu-{f.stem}.png'); g.evaluate('eye.startTest()'); g.wait_for_function('eye.state().mode=="result"', timeout=150000)
+        g.wait_for_timeout(400); assert g.inner_text('#hint').split(' ')[0] == '1', g.inner_text('#hint'); g.click('#menuBtn'); g.screenshot(path=f'/tmp/menu-{f.stem}.png'); g.evaluate('eye.startTest()'); g.wait_for_function('eye.state().mode=="result"', timeout=150000)
         g.screenshot(path=f'/tmp/result-{f.stem}.png')
         ok = g.inner_text('#rOk'); wide = g.evaluate('document.documentElement.scrollWidth')
         print(f.stem, ok, 'width', wide, 'errors', errs)

@@ -19,8 +19,8 @@ with sync_playwright() as p:
     g.on('request', lambda r: out.append(r.url) if not r.url.startswith(base) else None)
     g.goto(base); g.click('#setup [data-how=tap]')
     g.click('#board >> text=drink'); g.click('#board >> text=please'); g.click('#ask')
-    assert g.inner_text('.pick strong') == 'drink please'
-    g.click('.pick'); assert g.inner_text('#said') == 'drink please'; print('no AI: ok')
+    assert g.inner_text('.pick strong') == 'Could I have a drink, please?'
+    g.click('.pick'); assert g.inner_text('#said') == 'Could I have a drink, please?'; print('no AI: ok')
     g.click('#navSet'); g.click('#aiBox summary'); g.fill('#aiUrl', base + 'v1'); g.fill('#aiModel', 'pretend'); g.fill('#aiKey', 'bad'); g.click('#aiSave')
     g.wait_for_function("document.querySelector('#aiMsg').textContent.includes('refused')"); print('wrong key refused: ok')
     g.fill('#aiKey', 'good'); g.click('#aiSave'); g.wait_for_function("document.querySelector('#aiMsg').textContent.includes('Connected')")

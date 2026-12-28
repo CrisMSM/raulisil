@@ -75,10 +75,14 @@
   "allow_camera": "Está pronto. Agora deixa usar a câmara. Se a página recarregar, carrega outra vez em Começar.",
   "camera_blocked": "A câmara está bloqueada. Autoriza-a no navegador e carrega outra vez em Começar.",
   "camera_none": "Não encontrei nenhuma câmara neste aparelho.",
+  "camera_busy": "Outra aplicação está a usar a câmara. Fecha-a e carrega outra vez em Começar.",
+  "camera_unsupported": "Este navegador não consegue usar a câmara. Abre esta página no Safari, Chrome ou Edge.",
   "load_failed": "Não carregou. Vê a tua internet e tenta outra vez.",
   "no_face": "Não consigo ver a tua cara",
-  "hold_box": "Carrega numa caixa sem largar",
-  "hold_key": "Carrega numa seta sem largar",
+  "hold_box": "Toca numa caixa",
+  "hold_key": "Carrega numa seta",
+  "more": "Mais",
+  "resume": "Continuar",
   "say_words": "Palavras",
   "say_more": "Mais palavras",
   "say_next": "Próxima",
@@ -92,7 +96,10 @@
     "cadeira": "sentar-me na cadeira",
     "porta": "abrir a porta",
     "telefone": "usar o telefone",
-    "luz": "acender a luz"
+    "luz": "acender a luz",
+    "casaco": "vestir o casaco",
+    "comida": "comer",
+    "roupa": "vestir-me"
    },
    "say": [
     "Podes ajudar-me a {p}, por favor?",
@@ -107,7 +114,10 @@
     "café": "café",
     "sumo": "sumo",
     "leite": "leite",
-    "limonada": "limonada"
+    "limonada": "limonada",
+    "água fresca": "água fresca",
+    "sopa": "sopa",
+    "chocolate quente": "chocolate quente"
    },
    "say": [
     "Quero {p}, por favor.",
@@ -122,7 +132,10 @@
     "perna": "na perna",
     "barriga": "na barriga",
     "pescoço": "no pescoço",
-    "braço": "no braço"
+    "braço": "no braço",
+    "peito": "no peito",
+    "pé": "no pé",
+    "mão": "na mão"
    },
    "say": [
     "Tenho dores {p}.",
@@ -158,7 +171,10 @@
     "fruta": "fruta",
     "peixe": "peixe",
     "carne": "carne",
-    "iogurte": "iogurte"
+    "iogurte": "iogurte",
+    "arroz": "arroz",
+    "bolachas": "bolachas",
+    "queijo": "queijo"
    },
    "say": [
     "Quero comer {p}, por favor.",
@@ -173,7 +189,10 @@
     "cuidador": "ao meu cuidador",
     "amigo": "ao meu amigo",
     "família": "à minha família",
-    "enfermeira": "à enfermeira"
+    "enfermeira": "à enfermeira",
+    "pai": "ao meu pai",
+    "filha": "à minha filha",
+    "filho": "ao meu filho"
    },
    "say": [
     "Liga {p}, por favor.",
@@ -188,12 +207,52 @@
     "cuidador": "o meu cuidador",
     "amigo": "o meu amigo",
     "família": "a minha família",
-    "enfermeira": "a enfermeira"
+    "enfermeira": "a enfermeira",
+    "pai": "o meu pai",
+    "filha": "a minha filha",
+    "filho": "o meu filho"
    },
    "say": [
     "Hoje posso ver {p}?",
     "Amanhã posso ver {p}?",
     "Hoje não me apetece ver {p}."
+   ]
+  },
+  "tenho": {
+   "next": {
+    "frio": "frio",
+    "calor": "calor",
+    "sono": "sono",
+    "fome": "fome",
+    "sede": "sede",
+    "medo": "medo"
+   },
+   "say": [
+    "Tenho {p}.",
+    "Estou com {p}.",
+    "Já não tenho {p}."
+   ]
+  },
+  "ir": {
+   "next": {
+    "casa": "para casa",
+    "cama": "para a cama",
+    "casa de banho": "à casa de banho",
+    "rua": "à rua",
+    "jardim": "ao jardim",
+    "loja": "à loja"
+   },
+   "say": [
+    "Quero ir {p}, por favor.",
+    "Podes levar-me {p}?",
+    "Não quero ir {p}."
+   ]
+  },
+  "espera": {
+   "say": [
+    "Espera um bocadinho, por favor.",
+    "Preciso de mais tempo.",
+    "Podes repetir, por favor?"
    ]
   }
  }
