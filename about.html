@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Raulisil by Cris Morgado</title>
+<script>if(location.hostname.endsWith('github.io'))location.replace('https://crismorgado.com/raulisil'+location.search)</script>
+<meta name="description" content="Two free accessibility apps. Speak with a few letters, or just your eyes.">
+<link rel="canonical" href="https://crismorgado.com/raulisil">
+<style>
+@font-face{font-family:'Playfair Display';src:url(/fonts/pf.woff2) format('woff2');font-weight:400 900;font-style:normal;font-display:swap}@font-face{font-family:'Playfair Display';src:url(/fonts/pfi.woff2) format('woff2');font-weight:400 900;font-style:italic;font-display:swap}@font-face{font-family:'IBM Plex Sans';src:url(/fonts/p400.woff2) format('woff2');font-weight:400;font-style:normal;font-display:swap}@font-face{font-family:'IBM Plex Sans';src:url(/fonts/p500.woff2) format('woff2');font-weight:500;font-style:normal;font-display:swap}@font-face{font-family:'IBM Plex Sans';src:url(/fonts/p600.woff2) format('woff2');font-weight:600;font-style:normal;font-display:swap}
+:root{color-scheme:light;--paper:#bccbe0;--mist:#dfe7f2;--royal:#1b3d9c;--navy:#10245c;--ink:#13213f;--soft:#2a3753;--gold:#d9b25c;--g:max(5.5vw,20px)}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:20px}
+body{margin:0;background:var(--paper);color:var(--soft);font:18px/1.6 'IBM Plex Sans',Arial,sans-serif;overflow-wrap:break-word}
+h1,h2{font-family:'Playfair Display',Georgia,serif;font-weight:500;color:var(--ink);line-height:1.15;margin:0;text-wrap:balance}
+h1{font-size:clamp(38px,6.4vw,72px)}h2{font-size:clamp(29px,3.6vw,42px)}h3{font-size:21px;line-height:1.3;color:var(--ink);margin:0 0 8px;font-weight:600}
+p{margin:0 0 16px;max-width:62ch}a{color:var(--royal);text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.skip{position:absolute;left:-999px;top:0;background:#fff;padding:12px 18px;z-index:9}.skip:focus{left:8px;top:8px}
+header{background:var(--navy);padding:16px var(--g);display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between}.langs{display:grid;grid-template-columns:repeat(2,116px)}.langs button{min-height:48px;border:1.5px solid #fff;background:transparent;color:#fff;font:600 17px "IBM Plex Sans",Arial,sans-serif;cursor:pointer}.langs button+button{border-left:0}.langs button[aria-pressed=true]{background:#fff;color:var(--navy)}.langs button:focus-visible{outline-color:var(--gold)}header a{display:inline-flex;align-items:center;gap:12px;min-height:48px;color:#fff;text-decoration:none;font:500 22px 'Playfair Display',Georgia,serif}header em{color:var(--gold)}header svg{width:44px;height:44px}
+header a:focus-visible,footer a:focus-visible{outline-color:#fff}
+section{padding:clamp(48px,7vw,96px) var(--g)}.in{max-width:1080px;margin:auto}
+.hero p{font-size:clamp(19px,1.8vw,22px);margin:20px 0 28px}
+.btn{display:grid;place-items:center;text-align:center;min-height:56px;padding:12px 22px;background:var(--royal);color:#fff;border:2px solid var(--royal);border-radius:3px;font:600 18px/1.3 'IBM Plex Sans',Arial,sans-serif;text-decoration:none;cursor:pointer}.btn:hover{background:var(--navy);border-color:var(--navy)}
+.btn.alt{background:transparent;color:var(--ink);border-color:var(--ink)}.btn.alt:hover{background:var(--ink);color:#fff}
+.acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;max-width:820px}
+.white{background:#fff}.mist{background:var(--mist)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(28px,5vw,72px)}
+.apps{margin-top:32px;gap:20px}.app{display:grid;grid-template-rows:auto 1fr auto;background:var(--mist);padding:clamp(22px,3vw,36px);border-radius:3px}
+.app h3{font:500 28px/1.2 'Playfair Display',Georgia,serif}ul{padding-left:1.15em;margin:0 0 22px}li{margin-bottom:8px}
+.lead{margin-top:18px}.note{border-top:2px solid var(--navy);margin-top:32px;padding-top:20px}
+form{display:grid;gap:18px;background:#fff;padding:clamp(22px,3.4vw,40px);border-radius:3px}
+label{display:block;font-weight:600;color:var(--ink);margin-bottom:6px}
+input,select,textarea{width:100%;min-height:52px;padding:12px 14px;border:1.5px solid #51618a;border-radius:3px;background:#fff;color:var(--ink);font:inherit}textarea{min-height:150px;resize:vertical}
+.hint{font-size:16px;margin:0}.trap{position:absolute;left:-999px}#say{margin:0;font-weight:600;color:var(--ink)}#say:empty{display:none}
+[aria-invalid=true]{border:2px solid #a3121f}
+footer{background:var(--navy);color:#fff;padding:32px var(--g)}footer p{margin:0 auto;max-width:1080px}footer a{color:#fff}
+@media(max-width:760px){.two,.acts{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main" data-t="t1">Skip to content</a>
+<header><a href="/"><svg viewBox="6 6 84 84" aria-hidden="true"><circle cx="48" cy="48" r="40" fill="none" stroke="#fff" stroke-width="1.5"/><circle cx="48" cy="48" r="35" fill="none" stroke="#d9b25c" stroke-width=".85"/><path d="M36 36A12 12 0 0 1 60 36A12 12 0 0 1 60 60A12 12 0 0 1 36 60A12 12 0 0 1 36 36Z" fill="none" stroke="#fff" stroke-width="1.5"/><circle cx="48" cy="48" r="4" fill="#d9b25c"/></svg><span>Cris <em>Morgado</em></span></a><div class="langs" role="group" aria-label="Language / Língua"><button type="button" data-lang="en" lang="en" aria-pressed="true">English</button><button type="button" data-lang="pt" lang="pt-PT" aria-pressed="false">Português</button></div></header>
+<main id="main" tabindex="-1">
+<section class="hero"><div class="in">
+<h1 data-t="t2">Speak with a few letters, or just your eyes</h1>
+<p data-t="t3">Raulisil and Raulisil Eyes are two accessibility apps, free for all. They are for people who find speaking, or typing long sentences, hard.</p>
+<div class="acts"><a class="btn" href="https://crismsm.github.io/raulisil/index.html" data-t="t4">Open Raulisil</a><a class="btn" href="https://crismsm.github.io/raulisil/eyes.html" data-t="t5">Open Raulisil Eyes</a><a class="btn alt" href="https://crismsm.github.io/raulisil/guide.html" data-t="t6">How to use them</a></div>
+</div></section>
+<section class="white"><div class="in two">
+<h2 data-t="t7">Why I made it</h2>
+<div><p data-t="t8">Two cousins very dear to me were deaf. They taught us gestures so we could talk.</p>
+<p data-t="t9">Most people could not understand them. I have never forgotten that.</p>
+<p data-t="t10">If this helps one person, it was worth making.</p><p>Cris Morgado</p></div>
+</div></section>
+<section class="white" style="padding-top:0"><div class="in">
+<h2 data-t="t11">What each app does</h2>
+<div class="two apps">
+<div class="app"><h3>Raulisil</h3><ul><li data-t="t12">Type a few words, even without vowels. “drnk cld pls” becomes “Could I have a cold drink, please?”</li><li data-t="t13">Choose from up to three sentences, and it says yours aloud.</li><li data-t="t14">Or tap words, use one switch, dictate or use your eyes.</li><li data-t="t15">Available in English and Portuguese.</li></ul><a class="btn" href="https://crismsm.github.io/raulisil/index.html" data-t="t4">Open Raulisil</a></div>
+<div class="app"><h3>Raulisil Eyes</h3><ul><li data-t="t16">Look left, up or right to choose a word. Close your eyes for more.</li><li data-t="t17">It uses the ordinary camera on your phone, tablet or computer.</li><li data-t="t18">Your video stays on your device.</li><li data-t="t19">In English and Portuguese.</li></ul><a class="btn" href="https://crismsm.github.io/raulisil/eyes.html" data-t="t5">Open Raulisil Eyes</a></div>
+</div>
+</div></section>
+<section class="mist"><div class="in">
+<h2 data-t="t20">Who it may help</h2>
+<div class="two" style="margin-top:28px">
+<div><h3 data-t="t21">Permanent or long term</h3><p data-t="t23">People with cerebral palsy, motor neurone disease, multiple sclerosis or Parkinson’s, people who have had a stroke or brain injury, and deaf people who do not use speech.</p></div>
+<div><h3 data-t="t22">Temporary</h3><p data-t="t24">After surgery or an injury, while recovering from a serious illness, or when someone has lost their voice.</p></div>
+</div>
+<div class="note"><h3 data-t="t25">Please read this first</h3><p data-t="t26">These are early versions, not medical devices. They have not been tested with patients or approved for hospitals, ambulances or care homes. Never rely on them in an emergency or as the only way to call for help.</p><p><a href="https://github.com/CrisMSM/raulisil/blob/main/SAFETY.md" data-t="t27">Read the safety notes</a></p></div>
+</div></section>
+<section id="contact"><div class="in two">
+<div><h2 data-t="t28">Tell me what would make it useful</h2>
+<p class="lead" data-t="t29">I would love to hear from accessibility experts, therapists, health staff, charities, and people who use a communication aid. Tell me what I have got wrong.</p>
+<p data-t="t30">Developers and translators can also <a href="https://github.com/CrisMSM/raulisil">join in on GitHub</a>. Both apps are open source.</p></div>
+<form id="f" novalidate>
+<div><label for="who" data-t="t31">I am a</label><select id="who"><option value="Person who might use it" data-t="t36">Person who might use it</option><option value="Family member or carer" data-t="t37">Family member or carer</option><option value="Therapist or health professional" data-t="t38">Therapist or health professional</option><option value="Charity or association" data-t="t39">Charity or association</option><option value="Accessibility expert" data-t="t40">Accessibility expert</option><option value="Developer or translator" data-t="t41">Developer or translator</option><option value="Something else" data-t="t42">Something else</option></select></div>
+<div><label for="name" data-t="t32">Your name</label><input id="name" autocomplete="name" maxlength="120" required></div>
+<div><label for="contact-by" data-t="t33">Your email or phone</label><input id="contact-by" autocomplete="email" maxlength="200" required></div>
+<div><label for="msg" data-t="t34">Your message</label><textarea id="msg" maxlength="4500" required aria-describedby="care"></textarea><p class="hint" id="care" data-t="t43">Please leave out names and health details of anyone you support.</p></div>
+<div class="trap" aria-hidden="true"><label for="website" data-t="t35">Leave this empty</label><input id="website" tabindex="-1" autocomplete="off"></div>
+<button class="btn" id="send" data-t="t44">Send message</button>
+<p id="say" role="status"></p>
+<p class="hint" data-t="t45">I read every message myself, and only use your details to reply. <a href="/privacy">Read the privacy notice</a></p>
+</form>
+</div></section>
+</main>
+<footer><p data-t="t46">Raulisil is free and open source. <a href="https://github.com/CrisMSM/raulisil">See the code on GitHub</a></p></footer>
+<script>
+const PT={"t1": "Saltar para o conteúdo", "t2": "Falar com poucas letras, ou só com os olhos", "t3": "A Raulisil e a Raulisil Eyes são duas aplicações de acessibilidade, grátis para todos. São para quem tem dificuldade em falar ou em escrever frases compridas.", "t4": "Abrir a Raulisil", "t5": "Abrir a Raulisil Eyes", "t6": "Como usar", "t7": "Porque a fiz", "t8": "Dois primos que me eram muito queridos eram surdos. Ensinaram-nos gestos para podermos falar uns com os outros.", "t9": "A maioria das pessoas não os conseguia entender. Nunca me esqueci disso.", "t10": "Se isto ajudar uma pessoa, já valeu a pena.", "t11": "O que faz cada aplicação", "t12": "Escreve poucas palavras, mesmo sem vogais. “qr aga pf” passa a “Quero água, por favor.”", "t13": "Escolhe entre três frases, no máximo, e ela diz a tua em voz alta.", "t14": "Ou toca em palavras, usa um só botão, dita ou usa os olhos.", "t15": "Está em português e em inglês.", "t16": "Olha para a esquerda, para cima ou para a direita para escolher uma palavra. Fecha os olhos para veres mais.", "t17": "Usa a câmara normal do teu telemóvel, tablet ou computador.", "t18": "O vídeo fica no teu aparelho.", "t19": "Está em português e em inglês.", "t20": "A quem pode ajudar", "t21": "Para sempre ou por muito tempo", "t22": "Por pouco tempo", "t23": "Pessoas com paralisia cerebral, doença do neurónio motor, esclerose múltipla ou Parkinson, pessoas que tiveram um AVC ou uma lesão cerebral, e pessoas surdas que não usam a fala.", "t24": "Depois de uma operação ou lesão, durante a recuperação de uma doença grave, ou quando alguém fica sem voz.", "t25": "Lê isto primeiro, por favor", "t26": "São versões de teste, não são dispositivos médicos. Não foram testadas com doentes nem aprovadas para hospitais, ambulâncias ou lares. Nunca dependas delas numa emergência nem como única forma de pedir ajuda.", "t27": "Ler as notas de segurança (em inglês)", "t28": "Diz-me o que a tornaria útil", "t29": "Gostava muito de ouvir especialistas em acessibilidade, terapeutas, profissionais de saúde, associações e pessoas que usam ajudas para comunicar. Digam-me o que fiz mal.", "t30": "Programadores e tradutores também podem <a href=\"https://github.com/CrisMSM/raulisil\">participar no GitHub<\/a>. As duas aplicações são de código aberto.", "t31": "Eu sou", "t32": "O teu nome", "t33": "O teu email ou telefone", "t34": "A tua mensagem", "t35": "Deixa isto vazio", "t36": "Uma pessoa que a pode usar", "t37": "Familiar ou cuidador", "t38": "Terapeuta ou profissional de saúde", "t39": "Alguém de uma associação", "t40": "Especialista em acessibilidade", "t41": "Programador ou tradutor", "t42": "Outra coisa", "t43": "Não escrevas nomes nem dados de saúde das pessoas que apoias.", "t44": "Enviar mensagem", "t45": "Leio todas as mensagens e só uso os teus dados para te responder. <a href=\"/privacy\">Aviso de privacidade (em inglês)<\/a>", "t46": "A Raulisil é grátis e de código aberto. <a href=\"https://github.com/CrisMSM/raulisil\">Ver o código no GitHub<\/a>"},SAY={"en": {"name": "Please add your name.", "contact": "Please add an email address or phone number, so I can reply.", "msg": "Please write a message.", "preview": "This is a preview, so nothing was sent.", "sending": "Sending…", "done": "Thank you. Your message is on its way to me.", "fail": "Sorry, that did not send. Please try again in a minute."}, "pt": {"name": "Escreve o teu nome, por favor.", "contact": "Escreve um email ou número de telefone, para eu te poder responder.", "msg": "Escreve uma mensagem, por favor.", "preview": "Isto é só um rascunho, por isso nada foi enviado.", "sending": "A enviar…", "done": "Obrigado. A tua mensagem já vem a caminho.", "fail": "Desculpa, não foi possível enviar. Tenta outra vez daqui a um minuto."}};
+let lang='en';const EN={},say=k=>SAY[lang][k];
+const all=[...document.querySelectorAll('[data-t]')];for(const e of all)EN[e.dataset.t]=e.innerHTML;
+function setLang(l,keep){lang=l;document.documentElement.lang=l==='pt'?'pt-PT':'en-GB';document.title=l==='pt'?'Raulisil, de Cris Morgado':'Raulisil by Cris Morgado';
+ for(const e of all)e.innerHTML=(l==='pt'?PT:EN)[e.dataset.t];
+ for(const b of document.querySelectorAll('[data-lang]'))b.setAttribute('aria-pressed',b.dataset.lang===l);
+ for(const a of document.querySelectorAll('a[href*="github.io/raulisil/"]'))a.href=a.href.split('?')[0]+'?lang='+l;
+ document.getElementById('say').textContent='';if(keep)try{localStorage.setItem('raulisil-page-lang',l)}catch{}}
+for(const b of document.querySelectorAll('[data-lang]'))b.onclick=()=>setLang(b.dataset.lang,true);
+{let v=new URLSearchParams(location.search).get('lang');if(!v)try{v=localStorage.getItem('raulisil-page-lang')}catch{}setLang((v||navigator.language||'en').toLowerCase().startsWith('pt')?'pt':'en')}
+const $=i=>document.getElementById(i),began=Date.now(),PREVIEW=false;
+$('f').onsubmit=async e=>{e.preventDefault();
+ const c=$('contact-by').value.trim(),bad={name:!$('name').value.trim(),'contact-by':!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(c)&&!/^\+?[\d\s().-]{10,20}$/.test(c),msg:!$('msg').value.trim()};
+ for(const k in bad)$(k).setAttribute('aria-invalid',bad[k]);
+ const first=Object.keys(bad).find(k=>bad[k]);
+ if(first){$('say').textContent={name:say('name'),'contact-by':say('contact'),msg:say('msg')}[first];$(first).focus();return}
+ if(PREVIEW){$('say').textContent=say('preview');return}
+ $('send').disabled=true;$('say').textContent=say('sending');
+ try{const r=await fetch('/api/contact',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({topic:9,lang,name:$('name').value,contact:c,message:'['+$('who').value+(lang==='pt'?', wrote in Portuguese':'')+'] '+$('msg').value,website:$('website').value,t:Date.now()-began})});
+  if(!r.ok)throw 0;$('f').reset();$('say').textContent=say('done')}
+ catch{$('say').textContent=say('fail')}
+ $('send').disabled=false};
+</script>
+</body>
+</html>
