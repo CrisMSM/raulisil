@@ -202,7 +202,7 @@ select{font:inherit;color:inherit;background:var(--bg);border:2px solid var(--in
 </div>
 <div id="foot">
 <button id="menuBtn" data-t="menu"></button><button id="quit" data-t="stop"></button>
-<input id="dwell" type="range" min="0.5" max="3" step="0.1" value="2" hidden>
+<input id="dwell" type="range" min="0.5" max="3" step="0.1" value="1.6" hidden>
 </div>
 </main>
 <main id="result" class="page" hidden>
@@ -218,7 +218,7 @@ select{font:inherit;color:inherit;background:var(--bg);border:2px solid var(--in
 </template>
 <script src="ai.js"></script>
 <script src="words.js?v=2"></script>
-<script src="sentences.js?v=3"></script>
+<script src="sentences.js?v=4"></script>
 <script>
 {
 const $=i=>document.getElementById(i),load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
@@ -652,7 +652,7 @@ async function openEyes(){
  if(document.getElementById('eyes'))return;$('setup').hidden=true;view(false);setMode('say');if(example){reset();picks=[];drawPicks()}eyeStep=eyeGroup='';
  const host=document.createElement('div');host.id='eyes';host.style.cssText='position:fixed;inset:0;z-index:60;overflow:auto';const root=host.attachShadow({mode:'open'});root.append($('eyesView').content.cloneNode(true));document.body.append(host);document.body.style.overflow='hidden';
  const close=()=>{host.remove();document.body.style.overflow='';hush()};
- try{const {start}=await import(new URL('app.js?v=8',document.baseURI).href);await start(root,eyes,close)}catch(e){close();say('Eye control could not load. Check your internet and try again.')}}
+ try{const {start}=await import(new URL('app.js?v=9',document.baseURI).href);await start(root,eyes,close)}catch(e){close();say('Eye control could not load. Check your internet and try again.')}}
 (async()=>{
  const c=window.claude;if(!c?.use)return;
  c.use('sample').then(s=>{sample=s;$('modes').hidden=!s;$('aiAdd').hidden=!!s;if(!s&&mode==='ask')setMode('say');s?.limits?.().then(l=>canSearch=!!l.webSearch).catch(()=>{});});

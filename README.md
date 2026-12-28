@@ -57,7 +57,7 @@ Neither app translates or replaces sign language. Eye control never relies on so
 | Look left, up or right and hold | Chooses that word or sentence |
 | Close your eyes until it speaks or flashes | More words, then the menu, then settings |
 | Close your eyes for 3 seconds | Goes straight to the menu. Settings and Pause are there too |
-| Look at the middle | Needed for a moment before each new choice, after 1.5 seconds to read |
+| Look at your next word | Counts after 1.5 seconds to read. No need to look at the middle first |
 
 One tap is needed to start and to allow the camera. After that everything can be done by eye, including the accuracy test.
 

@@ -19,7 +19,7 @@ async function useLanguage(code){
  try{localStorage.setItem('language',code)}catch{}
 }
 
-let lost=false,slip=0,rest=0,shut=0,page=0,menu=0,shown=[],painted='',usingCam=false,mode='home';
+let lost=false,slip=0,away=0,lastDir='none',shut=0,page=0,menu=0,shown=[],painted='',usingCam=false,mode='home';
 let test=null,cal=null,calib=null,smooth=null,lastSample=0;
 let hold={dir:null,t:0},armed=true,last=performance.now(),reading=0,stuck=0,asked=false,centre=[],seen='home';
 
@@ -54,7 +54,7 @@ const menuAfter=()=>3;
 const need=d=>d==='down'?Math.min(1.4,+$('dwell').value):+$('dwell').value;
 /* After a choice nothing counts for READ seconds, so people can read the new words without choosing one */
 const READ=1.5;
-function settle(){armed=false;rest=stuck=0;reading=READ;asked=false;centre=[];hold={dir:null,t:0}}
+function settle(from='none'){armed=false;away=stuck=slip=0;reading=READ;asked=false;centre=[];lastDir=from;hold={dir:null,t:0}}
 function paint(){
  $('menuBtn').textContent=usingCam?t('menu_eyes',{n:menuAfter()}):t('menu');
  for(const d of DIRS)$(d).classList.remove('target');
@@ -101,27 +101,30 @@ function choose(dir){
 /* Hold a direction to choose, then return to the middle before the next one */
 function step(dir,dt){
  if(!['words','test','result'].includes(mode))return;
- /* Forgive a flicker of up to 0.3 seconds */
- if(armed&&hold.dir&&dir!==hold.dir&&(slip+=dt)<.3)return;
+ /* Forgive a flicker of up to half a second */
+ if(armed&&hold.dir&&dir!==hold.dir&&(slip+=dt)<.5)return;
  slip=0;
- /* After a choice: time to read, then a short look at the middle, and only then can the next look choose. */
+ /* After a choice: time to read, and then any new look can choose. There is no need to look at the middle.
+    Only the box just chosen needs a look away first, so nobody chooses twice by looking too long. */
  if(!armed){
-  hold={dir:null,t:0};
-  if(reading>0)reading-=dt;
-  else if(!dir){rest+=dt;if(rest>.4){armed=true;if(stuck>0&&mode==='words')paint();stuck=0;asked=false}}
-  else if(dir!=='down'){
-   /* The head may have moved, so the middle now looks like a side. Ask for the middle, then take that as the new middle. */
-   rest=0;stuck+=dt;
-   if(stuck>2&&!asked){asked=true;centre=[];if(mode==='words')$('hint').textContent=t('say_mid');speak(t('say_mid'))}
-   if(asked&&stuck>3.5&&smooth)centre.push({x:smooth.x,y:smooth.y});
-   if(asked&&stuck>4.5&&centre.length>4){recentre();settle();reading=0;if(mode==='words')paint()}
+  hold={dir:null,t:0};reading-=dt;
+  if(dir!==lastDir)away+=dt;
+  if(reading<=0){
+   if(away>.25){armed=true;if(asked&&mode==='words')paint()}
+   else if(dir!=='down'){
+    stuck+=dt;
+    if(stuck>2.5&&!asked){asked=true;if(mode==='words')$('hint').textContent=t('look_away')}
+    /* Still the same after 5 seconds: the head has probably moved, so quietly take this as the new middle */
+    if(stuck>5&&smooth)centre.push({x:smooth.x,y:smooth.y});
+    if(stuck>6&&centre.length>4){recentre();settle();reading=0;away=1;if(mode==='words')paint()}
+   }
   }
  }
  else if(!dir)hold={dir:null,t:0};
  else{
   if(hold.dir!==dir)hold={dir,t:0};
   hold.t+=dt;
-  if(hold.t>=need(dir)){settle();choose(dir)}
+  if(hold.t>=need(dir)){settle(dir);choose(dir)}
  }
  const p=hold.dir?hold.t/need(hold.dir):0;
  for(const d of DIRS){const on=d===hold.dir;$(d).classList.toggle('lit',on&&p>.4&&!$(d).classList.contains('target'));$(d).querySelector('i').style.transform=`scaleX(${on?p:0})`}
@@ -163,13 +166,14 @@ function read(b){
 }
 function classify(s,c){
  if(s.blink>c.blinkMax)return'blink';
- const dx=s.x-c.mid.x,dy=s.y-c.mid.y;
- const v={left:dx/(c.left.x-c.mid.x),right:dx/(c.right.x-c.mid.x),up:dy/(c.up.y-c.mid.y)};
- const best=['left','right','up'].reduce((a,b)=>v[b]>v[a]?b:a);
+ /* How far along each calibrated look this is (1 = as far as in the setup), and how far off its line.
+    The closest line wins, so a look to the right that drifts up a little is not taken for up. */
+ const dx=s.x-c.mid.x,dy=s.y-c.mid.y,v={},off={};
+ for(const k of ['left','right','up']){const a=c[k].x-c.mid.x,b=c[k].y-c.mid.y,l=a*a+b*b||1e-6;v[k]=(dx*a+dy*b)/l;off[k]=Math.abs(dx*b-dy*a)/Math.sqrt(l)}
+ const best=['left','right','up'].filter(k=>v[k]>(hold.dir===k?.28:.42)).sort((a,b)=>off[a]-off[b])[0]||null;
  /* While resting near the middle, follow slow head drift */
- if(v[best]<.25)for(const k of ['x','y']){const by=(s[k]-c.mid[k])*.01;for(const p of ['mid','left','right','up'])c[p][k]+=by}
- /* Easier to keep a look going than to start one */
- return v[best]>(hold.dir===best?.3:.42)?best:null;
+ if(Math.max(v.left,v.right,v.up)<.25)for(const k of ['x','y']){const by=(s[k]-c.mid[k])*.01;for(const p of ['mid','left','right','up'])c[p][k]+=by}
+ return best;
 }
 function recentre(){
  const med=k=>{const a=centre.map(c=>c[k]).sort((p,q)=>p-q);return a[a.length>>1]};
@@ -177,32 +181,39 @@ function recentre(){
 }
 function sample(b){
  const r=read(b);lastSample=performance.now();
- if(cal){if(cal.t>2.2)cal.got.push(r);return}
+ if(cal){if(cal.t>1.4)cal.got.push({...r,at:cal.t});return}
  smooth=smooth?{x:smooth.x+.4*(r.x-smooth.x),y:smooth.y+.4*(r.y-smooth.y),blink:r.blink}:r;
 }
 const ORDER=['mid','left','right','up','down'];
 let retry;
-function startCal(){clearTimeout(retry);cal={i:0,t:0,got:[],out:{}};show('cal');calPaint()}
-function calPaint(){
+function startCal(){clearTimeout(retry);cal={i:0,t:0,got:[],out:{},tries:0};show('cal');calPaint()}
+function calPaint(again){
  setTiles('','','','');const k=ORDER[cal.i];
  for(const d of DIRS)$(d).classList.toggle('target',d===k);
  if(k!=='mid')$(k).querySelector('span').textContent=k==='down'?t('close_until_open'):phone?t('edge_'+k):t('look_here');
  speak(t('say_'+k));
- $('said').textContent=k==='mid'?t('look_here'):'';$('hint').textContent=t('setting_up',{a:cal.i+1,b:5});
+ $('said').textContent=k==='mid'?t('look_here'):'';$('hint').textContent=(again?t('missed')+' ':'')+t('setting_up',{a:cal.i+1,b:5});
 }
+/* The setup waits until it has clearly seen each look, and repeats only the one it missed */
+const CLEAR={left:.08,right:.08,up:.06,down:.15};
+function signal(k,s){const m=cal.out.mid;return k==='left'?m.x-s.x:k==='right'?s.x-m.x:k==='up'?s.y-m.y:s.blink-m.blink}
 function calTick(dt){
- cal.t+=dt;if(cal.t<4.6)return;
- const med=k=>{const a=cal.got.map(s=>s[k]).sort((p,q)=>p-q);return a[a.length>>1]};
- if(cal.got.length<5)return fail(t('fail_face'));
- cal.out[ORDER[cal.i]]={x:med('x'),y:med('y'),blink:med('blink')};
- cal.i++;cal.t=0;cal.got=[];
+ cal.t+=dt;if(cal.t<2.6)return;
+ const k=ORDER[cal.i],now=cal.got.filter(s=>s.at>cal.t-.9),med=f=>{const a=now.map(f).sort((p,q)=>p-q);return a[a.length>>1]};
+ const steady=now.length>3&&now.at(-1).at-now[0].at>.5;
+ const ok=steady&&(k==='mid'||now.filter(s=>signal(k,s)>=CLEAR[k]).length>=now.length*.8);
+ if(!ok){
+  if(cal.t<9)return;
+  if(++cal.tries>3)return fail(!cal.got.length?t('fail_face'):k==='down'?t('fail_closed'):k==='mid'?t('fail_face'):t('fail_look',{list:NAME(k)}));
+  cal.t=0;cal.got=[];return calPaint(true);
+ }
+ cal.out[k]={x:med(s=>s.x),y:med(s=>s.y),blink:med(s=>s.blink)};
+ cal.i++;cal.t=0;cal.got=[];cal.tries=0;beep(880);
  if(cal.i<5)return calPaint();
  const c=cal.out;cal=null;
- const weak=[[c.mid.x-c.left.x,'left'],[c.right.x-c.mid.x,'right'],[c.up.y-c.mid.y,'up']].filter(a=>a[0]<.06).map(a=>a[1]);
- if(weak.length)return fail(t('fail_look',{list:weak.map(NAME).join(', ')}));
  const open=Math.max(c.mid.blink,c.left.blink,c.right.blink,c.up.blink);
  if(c.down.blink-open<.12)return fail(t('fail_closed'));
- c.blinkMax=(open+c.down.blink)/2;tell(t('say_open'));calib=c;smooth=null;settle();begin();
+ c.blinkMax=(open+c.down.blink)/2;tell(t('say_open'));calib=c;smooth=null;settle('down');begin();
 }
 function fail(msg){cal=null;show('home');if(usingCam){msg+=' '+t('retry');speak(msg);clearTimeout(retry);retry=setTimeout(startCal,10000)}$('msg').textContent=msg;$('start').disabled=false}
 function begin(){source.begin?source.begin():source.restart();page=0;menu=0;show('words');paint()}
@@ -255,11 +266,11 @@ let polled=0,ended=false,jumped=false;
   }
   /* If the choices change by themselves, redraw only while the eyes are resting */
   if(mode==='words'&&!menu&&!hold.dir&&now-polled>300){polled=now;if(look()!==painted)paint()}
-  if(mode==='paused'){shut=d==='blink'||d==='down'?shut+dt:0;if(shut>3){shut=0;jumped=true;settle();tell(t('say_open'));show('words');paint()}}else
+  if(mode==='paused'){shut=d==='blink'||d==='down'?shut+dt:0;if(shut>3){shut=0;jumped=true;settle('down');tell(t('say_open'));show('words');paint()}}else
   /* A normal blink is ignored; eyes kept closed count as a choice */
   if(d==='blink'){shut+=dt;if(shut>.35)step('down',dt);
    /* Eyes kept closed for 3 seconds, or longer with a long hold time, go straight to the menu, wherever the person is */
-   if(shut>menuAfter()&&mode==='words'&&!jumped){jumped=true;settle();page=0;menu=1;tell(t('say_open')+' '+t('menu'));paint()}}else{if(d!==null||shut)jumped=false;shut=0;step(d,dt)}
+   if(shut>menuAfter()&&mode==='words'&&!jumped){jumped=true;settle('down');page=0;menu=1;tell(t('say_open')+' '+t('menu'));paint()}}else{if(d!==null||shut)jumped=false;shut=0;step(d,dt)}
  }
  requestAnimationFrame(tick);
 })();

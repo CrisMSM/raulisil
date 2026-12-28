@@ -5,7 +5,7 @@
  "text": {
   "language": "Língua",
   "title": "Raulisil Eyes",
-  "intro_1": "Fala usando só os olhos. Olha para a esquerda, para cima ou para a direita para escolher. Fecha os olhos para veres mais palavras e o menu, e só os abras quando ouvires a voz ou o ecrã piscar. Se os mantiveres fechados 3 segundos, vais logo para o menu, onde também podes fazer uma pausa. Volta a olhar para o meio entre escolhas.",
+  "intro_1": "Fala usando só os olhos. Olha para a esquerda, para cima ou para a direita para escolher. Fecha os olhos para veres mais palavras e o menu, e só os abras quando ouvires a voz ou o ecrã piscar. Se os mantiveres fechados 3 segundos, vais logo para o menu, onde também podes fazer uma pausa. Depois de cada escolha tens um momento para ler as palavras novas. Depois olha logo para a escolha seguinte.",
   "intro_2": "No telemóvel, põe-no à altura dos olhos e olha para lá da margem do ecrã. Ele fala e pisca quando a escolha está feita. Mantém a cabeça quieta e a cara com luz.",
   "intro_3": "Depois de carregares em Começar e de deixares usar a câmara, tudo funciona só com os olhos.",
   "start": "Começar com a câmara",
@@ -43,6 +43,8 @@
   "look_word": "Olha para uma palavra",
   "said_aloud": "Dito em voz alta",
   "which": "O que querias dizer?",
+  "look_away": "Olha para outro lado e volta",
+  "missed": "Não vi essa. Tenta outra vez.",
   "paused": "Em pausa",
   "paused_help": "Fecha os olhos 3 segundos para continuar",
   "look_this": "Olha para esta",
