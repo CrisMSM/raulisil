@@ -42,7 +42,7 @@ So far one person has tried it, with some missed left and right looks. The Portu
 
 ## Why it exists
 
-Morgado is my family name. Raulisil joins the names of two cousins who were very dear to me. They were deaf. We talked with gestures they taught us, based on Portuguese Sign Language (Língua Gestual Portuguesa). People who did not know those gestures could not understand them. I grew up aware of what that costs a person, and later worked on web accessibility. This is my way of giving something back. If it helps one person, it was worth making.
+Raulisil joins the names of two cousins who were very dear to me. They were deaf. We talked with gestures they taught us, based on Portuguese Sign Language (Língua Gestual Portuguesa). People who did not know those gestures could not understand them. I grew up aware of what that costs a person, and later worked on web accessibility. This is my way of giving something back. If it helps one person, it was worth making.
 
 Cris Morgado
 
