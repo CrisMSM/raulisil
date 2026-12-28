@@ -34,6 +34,8 @@ It is a gift, not a product. **Please do not sell it.** The licence does not ban
 
 **Status: beta, and now yours.** I was just the spark. I hope the community takes Raulisil over and makes it as good as it can be. You do not need my permission to improve it, translate it or start your own version. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
+**Looking for new maintainers.** If you would like to look after Raulisil, open an [issue](https://github.com/CrisMSM/raulisil/issues) titled "I would like to help run this" and say a little about yourself.
+
 So far one person has tried it, with some missed left and right looks. The Portuguese has not been checked by a native speaker. We need testers, translators and people who use communication aids every day.
 
 > **This is not a medical device.** It has not been clinically tested or approved for use in hospitals or care homes. Never rely on it in an emergency or as the only way to call for help. Read [SAFETY.md](SAFETY.md) before trying it with anyone else.
