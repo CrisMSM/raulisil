@@ -46,6 +46,7 @@ button{min-height:64px}
 .nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
 .nums b{display:block;font-size:32px;line-height:1.1;font-weight:500}
 section+section{margin-top:28px}
+#langs{display:grid;grid-template-columns:repeat(2,140px);gap:10px;margin-bottom:20px}#langs button{min-height:48px;padding:6px 10px}
 #sw{position:fixed;left:0;right:0;bottom:calc(83px + env(safe-area-inset-bottom,0px));z-index:21;display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);border-top:3px solid var(--ink)}#sw button{border-radius:0;min-height:88px;border-width:0}#sel{background:#111;color:#fff;font-size:26px}#swOff{border-left:3px solid var(--ink)!important;font-size:18px;padding:8px}
 body{padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))}body.scanning{padding-bottom:calc(210px + env(safe-area-inset-bottom,0px))}
 #bar{position:fixed;left:0;right:0;bottom:0;z-index:22;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;background:var(--bg);border-top:3px solid var(--ink);padding:8px max(10px,env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) max(10px,env(safe-area-inset-left,0px))}#bar button{padding:8px 4px}#bar [aria-current]{background:var(--ink);color:var(--bg)}#setH:focus{outline:0}
@@ -53,10 +54,11 @@ summary{cursor:pointer;font-weight:700;min-height:56px;padding-block:10px}
 @media(max-width:600px){.nums{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 <div id="main" role="main"><div class="band"><div class="in">
+<div id="langs" role="group" aria-label="Language / Língua"><button data-l="en" lang="en" aria-pressed="false">English</button><button data-l="pt" lang="pt-PT" aria-pressed="false">Português</button></div>
 <h1>Raulisil</h1>
 <p>Type, tap or speak a little. Pick what you meant. Skip vowels to go faster, and add them only when a word is unclear.</p>
-<p><a href="guide.html?lang=en" style="color:inherit">How to use it</a></p>
-<p><a href="eyes.html" style="color:inherit">Raulisil Eyes, the eyes only version, in English and Portuguese</a></p>
+<p><a id="toGuide" href="guide.html?lang=en" style="color:inherit">How to use it</a></p>
+<p><a id="toEyes" href="eyes.html" style="color:inherit">Raulisil Eyes, the eyes only version, in English and Portuguese</a></p>
 <div class="two" id="modes" hidden role="group" aria-label="What do you want to do?"><button id="mSay" data-scan aria-pressed="true">Say something</button><button id="mAsk" data-scan aria-pressed="false">Ask or do something</button></div>
 </div></div>
 
@@ -216,16 +218,39 @@ select{font:inherit;color:inherit;background:var(--bg);border:2px solid var(--in
 <div id="flash" aria-hidden="true"></div>
 <video id="cam" aria-hidden="true" class="off" playsinline muted autoplay></video>
 </template>
+<script src="languages/full-pt.js?v=1"></script>
+<script>
+// English or Portuguese. The page is written in English; full-pt.js holds the Portuguese, put in place here as the text appears.
+window.LANG=(()=>{let v=new URLSearchParams(location.search).get('lang');if(!v)try{v=localStorage.getItem('language')}catch{}return(v||navigator.language||'en').toLowerCase().startsWith('pt')?'pt':'en'})();
+window.inLang=s=>{if(LANG!=='pt'||typeof s!=='string')return s;const k=s.trim().replace(/\s+/g,' '),x=fullPT.text[k];if(x!==undefined)return s.replace(s.trim(),()=>x);for(const [r,to] of fullPT.patterns){const m=k.match(r);if(m)return to.replace(/\{(\d)\}/g,(_,i)=>m[i])}return s};
+if(LANG==='pt'){
+ document.documentElement.lang='pt-PT';
+ // Never touches the person's own words or the sentences offered to them.
+ const own='#picks strong,#picks span span,#said,#out .card p,#out .card li,#out .card h3,#tags,#steps,#board,#unclear button,.fact span,#qs label,#qs button,textarea,script,style,template,#langs,#aiList,#src a';
+ const text=n=>{const e=n.parentElement;if(!e||e.closest(own))return;const y=inLang(n.nodeValue);if(y!==n.nodeValue)n.nodeValue=y},attr=e=>{for(const a of['aria-label','placeholder']){const v=e.getAttribute(a);if(v){const y=inLang(v);if(y!==v)e.setAttribute(a,y)}}};
+ const all=n=>{if(n.nodeType===3)return text(n);if(n.nodeType!==1)return;attr(n);const w=document.createTreeWalker(n,5);while(w.nextNode())w.currentNode.nodeType===3?text(w.currentNode):attr(w.currentNode)};
+ all(document.body);
+ new MutationObserver(l=>{for(const m of l)if(m.type==='childList')m.addedNodes.forEach(all);else if(m.type==='characterData')text(m.target);else attr(m.target)}).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['aria-label','placeholder']});
+}
+</script>
 <script src="ai.js"></script>
 <script src="words.js?v=2"></script>
-<script src="sentences.js?v=5"></script>
+<script src="sentences.js?v=6"></script>
+<script src="languages/sentences-pt.js?v=1"></script>
+<script>if(LANG==='pt')window.sentences=window.sentencesPT</script>
 <script>
 {
 const $=i=>document.getElementById(i),load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
-const BOARD='reply ask tell book cancel remind yes no please Mum doctor carer friend today tomorrow Tuesday morning call visit food drink tired sleep pain help stay not now home thanks'.split(' ');
-const EGS=['Could I have a cold drink, please?','I’d like something cold to drink, please.','Is there anything cold to drink?'].map(t=>({title:t,prompt:t}));
-const EG=[{title:'Accept Sam’s Tuesday meeting',prompt:'Write a short, friendly reply to Sam saying yes, Tuesday works for me. Ask Sam to confirm the time and place. Keep it under 60 words.'},{title:'Say yes, but check the time',prompt:'Write a reply to Sam agreeing to Tuesday in principle, and offer a choice of morning or afternoon. Keep it polite and brief.'},{title:'Approve Sam’s request for Tuesday',prompt:'Write a reply to Sam approving the request and confirming it should be ready by Tuesday. Keep it clear and professional.'}];
-const place=()=>{const z=Intl.DateTimeFormat().resolvedOptions().timeZone||'unknown',v=$('place').value.trim();return v?`they chose ${JSON.stringify(v.slice(0,60))}`:`not stated; their device time zone is ${JSON.stringify(z)}, so work out the country from that`};
+const PT=LANG==='pt'&&fullPT;
+$('toGuide').href='guide.html?lang='+LANG;$('toEyes').href='eyes.html?lang='+LANG;
+for(const b of document.querySelectorAll('#langs button')){b.setAttribute('aria-pressed',b.dataset.l===LANG);b.onclick=()=>{if(b.dataset.l===LANG)return;try{localStorage.setItem('language',b.dataset.l)}catch{}location.href=location.pathname+'?lang='+b.dataset.l}}
+try{localStorage.setItem('language',LANG)}catch{}
+// The voice follows the language of the page
+const VOICE=PT?'pt-PT':/^pt/i.test(navigator.language||'')?'en-GB':navigator.language||'en-GB',EXW=PT?PT.example.words:'drnk cld pls',EXA=PT?PT.ask.words:'reply Sam yes Tuesday';
+const BOARD=PT?PT.board:'reply ask tell book cancel remind yes no please Mum doctor carer friend today tomorrow Tuesday morning call visit food drink tired sleep pain help stay not now home thanks'.split(' ');
+const EGS=PT?PT.example.picks.map(t=>({title:t,prompt:t})):['Could I have a cold drink, please?','I’d like something cold to drink, please.','Is there anything cold to drink?'].map(t=>({title:t,prompt:t}));
+const EG=PT?PT.ask.picks:[{title:'Accept Sam’s Tuesday meeting',prompt:'Write a short, friendly reply to Sam saying yes, Tuesday works for me. Ask Sam to confirm the time and place. Keep it under 60 words.'},{title:'Say yes, but check the time',prompt:'Write a reply to Sam agreeing to Tuesday in principle, and offer a choice of morning or afternoon. Keep it polite and brief.'},{title:'Approve Sam’s request for Tuesday',prompt:'Write a reply to Sam approving the request and confirming it should be ready by Tuesday. Keep it clear and professional.'}];
+const place=()=>{const z=Intl.DateTimeFormat().resolvedOptions().timeZone||'unknown',v=$('place').value.trim();return(v?`they chose ${JSON.stringify(v.slice(0,60))}`:`not stated; their device time zone is ${JSON.stringify(z)}, so work out the country from that`)+(PT?'; they use the app in European Portuguese, so read shortened words as Portuguese and write in European Portuguese, using tu':'')};
 let picks=EG,example=true,start=0,taps=0,orig='',secs=0,cur=null,busy=false,sample=null,mode='say',scan=false,timer=0,idx=-1,log=load('fw-log',[]),refused=[],n=0,canSearch=false,facts={},qs=[],qn=0,turns=[],tagT=0,tagCtl=null,tagOff=0,liveT=0,liveCtl=null,tries=0,retryT=0,runCtl=null,mcp=null,asked=false,mem=load('fw-mem',[]),past=load('fw-recent',[]);
 const about=()=>(mem.join('. ')+'. '+$('ctx').value).slice(0,3000);
 $('ctx').value=load('fw-ctx','');$('ctx').oninput=()=>save('fw-ctx',$('ctx').value);
@@ -234,12 +259,12 @@ const ERR={not_granted:'The AI refused the key. Check it in Settings.',unreachab
 let aud=load('fw-aud',false)===true,woke=false,cueOn=false,cueEnd=0,cueT=0,cueU=null,talking=false,talkT=0,armed='',actx=null;
 const vSyn=()=>window.speechSynthesis;
 function quiet(){clearTimeout(cueT);if(cueOn){cueOn=false;cueEnd=Date.now();cueU=null;try{vSyn().cancel()}catch{}return true}return false}
-function cue(t,force){if(!aud&&!force||talking||!vSyn()||!t)return;const wait=quiet()?150:0,done=()=>{if(cueU===u){clearTimeout(cueT);cueOn=false;cueEnd=Date.now();cueU=null}},u=new SpeechSynthesisUtterance(t);u.rate=1.1;u.volume=.6;u.lang=navigator.language||'en-GB';u.onend=u.onerror=done;cueU=u;cueOn=true;
+function cue(t,force){t=inLang(t);if(!aud&&!force||talking||!vSyn()||!t)return;const wait=quiet()?150:0,done=()=>{if(cueU===u){clearTimeout(cueT);cueOn=false;cueEnd=Date.now();cueU=null}},u=new SpeechSynthesisUtterance(t);u.rate=1.1;u.volume=.6;u.lang=VOICE;u.onend=u.onerror=done;cueU=u;cueOn=true;
  cueT=setTimeout(()=>{if(cueU!==u)return;vSyn().speak(u);cueT=setTimeout(done,3000+t.length*110)},wait)}
 function tone(...f){if(!aud)return;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume();f.forEach((h,i)=>{const o=actx.createOscillator(),g=actx.createGain(),at=actx.currentTime+i*.12;o.frequency.value=h;g.gain.setValueAtTime(.12,at);g.gain.exponentialRampToValueAtTime(.001,at+.11);o.connect(g).connect(actx.destination);o.start(at);o.stop(at+.12)})}catch{}}
 const chosen=()=>tone(660,880),gone=()=>tone(880,440),wrong=()=>tone(220,180);
-const nameOf=b=>b.classList.contains('pick')?`${b.querySelector('b').textContent}. ${b.querySelector('strong').textContent}`:(b.getAttribute('aria-label')||b.textContent).replace(/^\+ /,'add ');
-const readPicks=()=>{if(aud&&!scan&&picks.length)cue(picks.map((p,i)=>`Choice ${i+1}. ${p.title}`).join(' '))};
+const nameOf=b=>b.classList.contains('pick')?`${b.querySelector('b').textContent}. ${b.querySelector('strong').textContent}`:(b.getAttribute('aria-label')||b.textContent).replace(/^\+ /,PT?'juntar ':'add ');
+const readPicks=()=>{if(aud&&!scan&&picks.length)cue(picks.map((p,i)=>`${PT?'Escolha':'Choice'} ${i+1}. ${p.title}`).join(' '))};
 const say=t=>{$('msg').textContent=t;if(t&&aud){if(/\bnot?\b|n't|busy|rest|try again|could not/i.test(t))wrong();cue(t)}},wc=t=>t.trim().split(/\s+/).filter(Boolean).length;
 const begin=()=>{if(!start){start=Date.now();taps=0}};
 function show(...ids){for(const s of['s2','s3','s4'])$(s).hidden=!ids.includes(s);idx=-1;markPick()}
@@ -258,10 +283,10 @@ async function speak(t,msg){
 // The phone's own voice. Some phones drop speech that follows a cancel, or that nothing keeps hold of, so both are avoided.
 let said=[],watch=0;
 function phone(t,msg){
- const S=speechSynthesis,vs=S.getVoices(),want=(navigator.language||'en-GB').toLowerCase(),v=vs.find(x=>x.lang.toLowerCase()===want)||vs.find(x=>x.lang.toLowerCase().startsWith(want.slice(0,2)));
+ const S=speechSynthesis,vs=S.getVoices(),want=VOICE.toLowerCase(),v=vs.find(x=>x.lang.toLowerCase()===want)||vs.find(x=>x.lang.toLowerCase().startsWith(want.slice(0,2)));
  let began=false;const no=()=>{endTalk();if(!began)msg.textContent='Your phone did not play the voice. Turn off silent mode, turn the volume up and press again, or show them the words.'};
- said=(t.match(/[^.!?\n]+[.!?]*\s*/g)||[t]).filter(x=>x.trim()).map(x=>{const u=new SpeechSynthesisUtterance(x.trim());if(v){u.voice=v;u.lang=v.lang}else u.lang=navigator.language||'en-GB';u.volume=1;u.onstart=()=>{began=true;clearTimeout(watch);msg.textContent='Speaking…'};u.onerror=e=>{if(!/interrupted|canceled/.test(e.error))no()};return u});
- if(said.length)said.at(-1).onend=()=>{endTalk();if(msg.textContent==='Speaking…')msg.textContent=''};
+ said=(t.match(/[^.!?\n]+[.!?]*\s*/g)||[t]).filter(x=>x.trim()).map(x=>{const u=new SpeechSynthesisUtterance(x.trim());if(v){u.voice=v;u.lang=v.lang}else u.lang=VOICE;u.volume=1;u.onstart=()=>{began=true;clearTimeout(watch);msg.textContent='Speaking…'};u.onerror=e=>{if(!/interrupted|canceled/.test(e.error))no()};return u});
+ if(said.length)said.at(-1).onend=()=>{endTalk();if([inLang('Speaking…'),'Speaking…'].includes(msg.textContent))msg.textContent=''};
  S.resume();said.forEach(u=>S.speak(u));msg.textContent='Starting the voice…';clearTimeout(watch);watch=setTimeout(no,2500)}
 try{window.speechSynthesis?.getVoices()}catch{}
 function hush(){spk++;endTalk();quiet();clearTimeout(watch);try{tts?.stop();const S=window.speechSynthesis;if(S&&(S.speaking||S.pending))S.cancel()}catch{}}
@@ -523,10 +548,10 @@ $('copyLog').onclick=e=>copy(['mode\twords\twords in\twords out\tseconds\tselect
 let sure=0;$('wipe').onclick=e=>{const b=e.currentTarget;if(!sure){sure=1;b.textContent='Press again to clear';setTimeout(()=>{sure=0;b.textContent='Clear results'},3000);return}log=[];save('fw-log',log);stats()};
 document.querySelectorAll('[data-rate]').forEach(b=>b.onclick=()=>{if(!cur||busy)return;cur.rate=b.dataset.rate;$('s5').hidden=false;$('s5').scrollIntoView({block:'nearest'})});
 document.querySelectorAll('[data-pref]').forEach(b=>b.onclick=()=>{if(!cur)return;const eg=cur.example;if(!eg){log.push({...cur,pref:b.dataset.pref});save('fw-log',log);stats()}reset();say(eg?'That was the example, so it was not counted. Try your own words.':'Saved. Try another.');$('s1').scrollIntoView({block:'nearest'})});
-$('board').replaceChildren(...BOARD.map(w=>{const b=document.createElement('button');b.textContent=w;b.dataset.scan='';b.onclick=()=>{begin();taps++;refused=[];if(example&&['drnk cld pls','reply Sam yes Tuesday'].includes($('words').value))$('words').value='';$('words').value=($('words').value.trim()+' '+w).trim();chosen();cue('Added '+w);suggest()};return b}));
+$('board').replaceChildren(...BOARD.map(w=>{const b=document.createElement('button');b.textContent=w;b.dataset.scan='';b.onclick=()=>{begin();taps++;refused=[];if(example&&[EXW,EXA].includes($('words').value))$('words').value='';$('words').value=($('words').value.trim()+' '+w).trim();chosen();cue('Added '+w);suggest()};return b}));
 function setMode(m){
  const change=m!==mode;mode=m;save('fw-mode',m);$('mSay').setAttribute('aria-pressed',m==='say');$('mAsk').setAttribute('aria-pressed',m==='ask');$('ask').textContent=m==='say'?'Find my sentence':'Guess my prompt';if(change)setTimeout(()=>say(m==='ask'&&!sample?'Asking needs an AI. Connect one in Settings, or choose Say something.':''),0);
- if(example){picks=m==='say'?EGS:EG;$('words').value=m==='say'?'drnk cld pls':'reply Sam yes Tuesday';cur=null;$('eg').hidden=false;drawPicks();show('s2')}
+ if(example){picks=m==='say'?EGS:EG;$('words').value=m==='say'?EXW:EXA;cur=null;$('eg').hidden=false;drawPicks();show('s2')}
  else if(change){picks=[];drawPicks();cur=null;show();if($('words').value.trim())suggest()}}
 $('mSay').onclick=()=>setMode('say');$('mAsk').onclick=()=>setMode('ask');
 let dictate=null;
@@ -579,6 +604,8 @@ Reply with only JSON: [{"id":0,"hits":[1]}]`,{modelTier:'default',cache:false});
 }
 const label=()=>{for(const [id,k,a,b] of[['t40','fw-t40','Full words','Full words'],['t40nv','fw-t40nv','No vowels','No vowels']]){const n=Object.values(load(k,{})).filter(okd).length;$(id).textContent=(n===40?'Repeat: ':n?'Continue: ':'Start: ')+a}};
 $('t40').onclick=()=>variant(false)&&test40();$('t40nv').onclick=()=>variant(true)&&test40();label();if(tDone())drawT();
+// The 40 request test is in English, so it is left out of the Portuguese app.
+if(PT)$('t40').closest('details').hidden=true;
 // Scanning: the highlight steps through what matters now; one press selects it.
 const shown=b=>!b.disabled&&(b.checkVisibility?b.checkVisibility({contentVisibilityAuto:true}):b.offsetParent),bar=()=>['navBack','navHome','navSet'].map($).filter(shown);
 const targets=()=>[...(inSet()?[...document.querySelectorAll('#settings button,#settings summary')].filter(shown):here()),...bar()];
@@ -631,28 +658,29 @@ document.addEventListener('keydown',e=>{
 });
 rough($('more'));drawPicks();drawMem();stats();setMode(['work','ask','access'].includes(load('fw-mode','say'))?'ask':'say');{const auto=load('fw-auto',false)===true;let h=load('fw-how','');if(!auto){if(aud){aud=false;save('fw-aud',false);drawAud()}if(h==='switch')h='type'}if(h)setHow(h,true);else{$('setup').hidden=false;$('access').hidden=true}}
 // Eye control: app.js finds where the person looks, and this offers it the same words, tags and guesses as the page.
-const GROUPS={'People':'Mum doctor carer friend','Needs':'help food drink pain tired home','Answers':'yes no please thanks','Actions':'reply ask tell book cancel remind call visit','When':'today tomorrow Tuesday morning'};
+const GROUPS=PT?Object.fromEntries(Object.entries(PT.groups).map(([k,v])=>[k,v.split(',')])):Object.fromEntries(Object.entries({'People':'Mum doctor carer friend','Needs':'help food drink pain tired home','Answers':'yes no please thanks','Actions':'reply ask tell book cancel remind call visit','When':'today tomorrow Tuesday morning'}).map(([k,v])=>[k,v.split(' ')]));
 let eyeStep='',eyeGroup='',eyeWait=0;
 const saidOn=()=>!$('s3').hidden,stale=id=>$(id).classList.contains('stale'),ready=()=>!example&&picks.length>0&&!busy&&!stale('picks'),press=(id,label,quiet)=>({label,quiet,run(){$(id).click()}});
 const addWord=x=>({label:x,run(){eyeGroup='';eyeWait=Date.now();begin();setWords(($('words').value.trim()+' '+x).trim())}});
-const eyes={language:'en',begin(){},
- options(){
+const eyes={language:LANG,begin(){},
+ options(){return this.list().map(o=>({...o,label:inLang(o.label)}))},
+ list(){
   const w=$('words').value.trim(),edit={label:'Change my words',run(){eyeStep=''}};
   if(saidOn())return[press('again','Say it again',true),{label:'Say something new',run(){eyeStep='';$('sayNew').click()}},press('sayBack','Other choices')];
   if(!$('s4').hidden)return busy?[press('stop','Stop')]:[press('aloud','Read the answer aloud',true),...[...$('steps').children].map(b=>({label:b.textContent,run(){b.click()}})),press('fresh','Start again'),press('back','Other choices')];
-  if(eyeGroup)return[...GROUPS[eyeGroup].split(' ').map(addWord),{label:'Go back',run(){eyeGroup=''}}];
+  if(eyeGroup)return[...GROUPS[eyeGroup].map(addWord),{label:'Go back',run(){eyeGroup=''}}];
   if(eyeStep){const plainly={label:'Say my words as they are',quiet:true,run(){stopLive();line=w;$('said').textContent=w;show('s3');speak(w,$('saidMsg'))}},plain1=mode==='say'?[plainly]:[];
    return ready()?[...picks.map((p,i)=>({label:p.title,quiet:true,run(){choose(i)}})),press('none','None of these'),edit,...plain1]:busy?[edit]:[press('ask','Try again'),edit,...plain1]}
   const wait=w&&stale('tags')&&Date.now()-eyeWait<6000,gap={label:''};
   return[...(w?[{label:mode==='say'?'Choose a sentence':'Choose a request',run(){eyeStep='pick';if(!ready())$('ask').click()}}]:[]),...(wait?[gap,gap]:stale('tags')?[]:[...$('unclear').querySelectorAll('button'),...$('tags').children].map(b=>({label:b.textContent.replace(/^\+ /,''),run(){eyeWait=Date.now();b.click()}}))),...Object.keys(GROUPS).map(g=>({label:g,run(){eyeGroup=g}})),...(sample?[{label:mode==='say'?'Ask or do something':'Say something',run(){setMode(mode==='say'?'ask':'say')}}]:[])]},
- title:()=>saidOn()?line:!$('s4').hidden?(busy?'Thinking':plain(ans).trim().slice(0,150)+(ans.length>150?'…':'')):eyeStep?(ready()?'Which did you mean?':busy?'Working out what you mean':$('words').value):$('words').value.trim(),
- hint:()=>saidOn()?$('saidMsg').textContent:!$('s4').hidden?$('actMsg').textContent:eyeGroup||(eyeStep?(ready()||busy?'':$('msg').textContent):stale('tags')?'Finding your next words':''),
+ title:()=>inLang(saidOn()?line:!$('s4').hidden?(busy?'Thinking':plain(ans).trim().slice(0,150)+(ans.length>150?'…':'')):eyeStep?(ready()?'Which did you mean?':busy?'Working out what you mean':$('words').value):$('words').value.trim()),
+ hint:()=>inLang(saidOn()?$('saidMsg').textContent:!$('s4').hidden?$('actMsg').textContent:eyeGroup||(eyeStep?(ready()||busy?'':$('msg').textContent):stale('tags')?'Finding your next words':'')),
  canRepeat:saidOn,repeat(){$('again').click()},remove(){if(!$('s4').hidden)$('back').click();else if(eyeStep)eyeStep='';else{eyeWait=Date.now();$('undo').click()}},restart(){eyeStep=eyeGroup='';$('clear').click()}};
 async function openEyes(){
  if(document.getElementById('eyes'))return;$('setup').hidden=true;view(false);setMode('say');if(example){reset();picks=[];drawPicks()}eyeStep=eyeGroup='';
  const host=document.createElement('div');host.id='eyes';host.style.cssText='position:fixed;inset:0;z-index:60;overflow:auto';const root=host.attachShadow({mode:'open'});root.append($('eyesView').content.cloneNode(true));document.body.append(host);document.body.style.overflow='hidden';
  const close=()=>{host.remove();document.body.style.overflow='';hush()};
- try{const {start}=await import(new URL('app.js?v=11',document.baseURI).href);await start(root,eyes,close)}catch(e){close();say('Eye control could not load. Check your internet and try again.')}}
+ try{const {start}=await import(new URL('app.js?v=12',document.baseURI).href);await start(root,eyes,close)}catch(e){close();say('Eye control could not load. Check your internet and try again.')}}
 (async()=>{
  const c=window.claude;if(!c?.use)return;
  c.use('sample').then(s=>{sample=s;$('modes').hidden=!s;$('aiAdd').hidden=!!s;if(!s&&mode==='ask')setMode('say');s?.limits?.().then(l=>canSearch=!!l.webSearch).catch(()=>{});});

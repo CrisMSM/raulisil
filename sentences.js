@@ -74,6 +74,8 @@ window.sentences=text=>{
  const asks=has(lw,'please')||has(lw,'want')||has(lw,'need');
  const START=/^(i|you|he|she|we|they|it|my|can|could|would|will|is|are|do|does|did|where|when|what|who|why|how|the|please)$/,ASKS=/^(can|could|would|will|is|are|do|does|did|where|when|what|who|why|how)$/;
  if(lw.length>3&&START.test(lw[0])){const s=w.join(' ');say(end(s,ASKS.test(lw[0])))}
+ else if(pick(['sleep'])&&/\b(cannot|can't|cant|can not|couldn't|not|no)\b/.test(all.join(' '))&&is(['sleep','can','cannot',"can't",'cant','not','no']))say('I cannot sleep'+at+'.','I am not sleepy yet.','Can you help me sleep, please?');
+ else if(pick(['pain','pains'])&&is(['pain','pains','do','you','have','any','are','in','am'])&&/\b(you|have)\b/.test(all.join(' ')))say(...(has(all,'you')?['Do you have pain'+at+'?','Where does it hurt?','I have pain'+at+'.']:['I have pain'+at+'.','I am in pain'+at+'.','Do you have pain?']));
  else if(is(['sleep','sleepy','go','now','rest'])&&pick(['sleep','sleepy']))say('I want to sleep'+at+', please.','I need to rest'+at+'.','Please let me sleep.');
  else if(pick(['talk','speak','communicate','company'])&&(pick(['not','no'])||/\b(don't|dont|do not)\b/.test(all.join(' ')))&&is(['talk','speak','communicate','company','not','no',"don't",'dont','do','right','you','anyone']))say('I do not want to talk'+(at||' right now')+'.','Please come back later.','I would like some quiet time, please.');
  else if(is(['not','no','now'])&&has(lw,'now')&&pick(['not','no']))say('Not now, thank you.','I do not want to talk right now.','Please come back later.');

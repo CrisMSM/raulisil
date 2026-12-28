@@ -30,7 +30,10 @@ with sync_playwright() as p:
         SHUT = {'eyeBlinkLeft': .7, 'eyeBlinkRight': .7}
         g.screenshot(path=f'/tmp/words-{f.stem}.png')
         # three choices in a row, straight from box to box, never looking at the middle
-        a = tile('up'); look(U, 10); g.wait_for_function('x=>document.querySelector("#hint").innerText.includes(x)', arg=json.load(open(f))['text']['is_right'], timeout=60000)
+        a = tile('up')
+        # a real look up on a phone is small and drifts to the left: it must still be up, not left
+        look({'eyeLookOutLeft': .27, 'eyeLookInRight': .27, 'eyeLookUpLeft': .26, 'eyeLookUpRight': .26}, 10); g.wait_for_function('x=>document.querySelector("#hint").innerText.includes(x)', arg=json.load(open(f))['text']['is_right'], timeout=60000)
+        assert said() == a, ('up was read as', said())
         # closed eyes mean no: the same words come back and nothing was chosen
         look(SHUT, 10); g.wait_for_function('x=>document.querySelector("#up").innerText==x', arg=a, timeout=60000); assert said() != a and g.evaluate('eye.state().menu') == 0, 'closed eyes must undo'
         # doing nothing means yes

@@ -160,10 +160,17 @@
     "I will need help to {p} later."
    ]
   },
+  "in pain": {
+   "say": [
+    "I have pain.",
+    "The pain is very bad. Please call the doctor.",
+    "Do you have pain?"
+   ]
+  },
   "sleep": {
    "say": [
     "I want to sleep now, please.",
-    "I need to rest for a while.",
+    "I cannot sleep.",
     "Please turn off the light. I want to sleep."
    ]
   },

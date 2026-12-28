@@ -160,10 +160,17 @@
     "Mais logo preciso de ajuda para {p}."
    ]
   },
+  "dores": {
+   "say": [
+    "Tenho dores.",
+    "Tenho muitas dores. Chama o médico, por favor.",
+    "Tens dores?"
+   ]
+  },
   "dormir": {
    "say": [
     "Quero dormir agora, por favor.",
-    "Preciso de descansar um bocado.",
+    "Não consigo dormir.",
     "Apaga a luz, por favor. Quero dormir."
    ]
   },

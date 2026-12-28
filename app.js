@@ -21,7 +21,7 @@ async function useLanguage(code){
 
 let lost=false,slip=0,away=0,lastDir='none',shut=0,page=0,menu=0,shown=[],painted='',usingCam=false,mode='home';
 let test=null,cal=null,calib=null,smooth=null,lastSample=0;
-let hold={dir:null,t:0},armed=true,last=performance.now(),reading=0,stuck=0,asked=false,centre=[],seen='home',pend=null;
+let hold={dir:null,t:0},armed=true,last=performance.now(),reading=0,stuck=0,asked=false,centre=[],seen='home',pend=null,refused=[],forgive=0;
 
 function show(name){mode=name;$('menuBtn').disabled=name!=='words';for(const id of ['home','stage','result'])$(id).hidden=id!==(['words','test','cal','paused'].includes(name)?'stage':name);$('cam').classList.toggle('off',!(usingCam&&!$('stage').hidden));
  /* Move keyboard and screen reader focus with the screen, so it is never left on something hidden */
@@ -93,7 +93,7 @@ function choose(dir){
   if(was===3)return pause();
   return paint();
  }
- if(dir==='down'){if(page<n-1)page++;else{page=0;menu=1}tell((usingCam?t('say_open')+' ':'')+t(menu?'menu':'say_more'));return paint()}
+ if(dir==='down'){refused=[];if(page<n-1)page++;else{page=0;menu=1}tell((usingCam?t('say_open')+' ':'')+t(menu?'menu':'say_more'));return paint()}
  const c=shown[DIRS.indexOf(dir)];if(!c?.label)return;
  if(usingCam)return ask(c,dir);
  page=0;if(c.quiet){beep();flash()}else tell(c.label);
@@ -108,8 +108,8 @@ function ask(c,dir){
 }
 function answer(yes){
  const {c,dir}=pend;pend=null;
- if(!yes){jumped=true;settle('down');beep(300);speak(t('choose_again')+' '+t('say_open'));return paint()}
- page=0;settle(dir);if(!c.quiet&&sentence(c))tell(c.label);c.run();paint();
+ if(!yes){if(dir!=='down'){refused.push(dir);clearTimeout(forgive);forgive=setTimeout(()=>refused=[],10000)}jumped=true;settle('down');beep(300);speak(t('choose_again')+' '+t('say_open'));return paint()}
+ refused=[];page=0;settle(dir);if(!c.quiet&&sentence(c))tell(c.label);c.run();paint();
 }
 function askTick(d,dt){
  if(d==='blink'){if((pend.shut+=dt)>.7)answer(false);return}
@@ -187,11 +187,14 @@ function read(b){
 }
 function classify(s,c){
  if(s.blink>c.blinkMax)return'blink';
- /* How far along each calibrated look this is (1 = as far as in the setup), and how far off its line.
-    The closest line wins, so a look to the right that drifts up a little is not taken for up. */
- const dx=s.x-c.mid.x,dy=s.y-c.mid.y,v={},off={};
- for(const k of ['left','right','up']){const a=c[k].x-c.mid.x,b=c[k].y-c.mid.y,l=a*a+b*b||1e-6;v[k]=(dx*a+dy*b)/l;off[k]=Math.abs(dx*b-dy*a)/Math.sqrt(l)}
- const best=['left','right','up'].filter(k=>v[k]>(hold.dir===k?.28:.42)).sort((a,b)=>off[a]-off[b])[0]||null;
+ /* Eyes move much less up than sideways, so each look is measured against how far this person's eyes went in the setup.
+    The closest direction wins. If two are about as close, it waits instead of guessing. */
+ const H=(Math.abs(c.left.x-c.mid.x)+Math.abs(c.right.x-c.mid.x))/2||.1,V=Math.abs(c.up.y-c.mid.y)||.06,dx=(s.x-c.mid.x)/H,dy=(s.y-c.mid.y)/V,len=Math.hypot(dx,dy)||1e-6,v={},near={};
+ for(const k of ['left','right','up']){const a=(c[k].x-c.mid.x)/H,b=(c[k].y-c.mid.y)/V,l=Math.hypot(a,b)||1e-6;v[k]=(dx*a+dy*b)/(l*l);near[k]=(dx*a+dy*b)/(l*len)}
+ const order=['left','right','up'].sort((a,b)=>near[b]-near[a]),top=order[0];
+ /* A box the person has just said no to needs a much clearer look */
+ const least=refused.includes(top)?.85:hold.dir===top?.28:top==='up'?.34:.42;
+ const best=v[top]>least&&near[top]>.6&&near[top]-near[order[1]]>.12?top:null;
  /* While resting near the middle, follow slow head drift */
  if(Math.max(v.left,v.right,v.up)<.25)for(const k of ['x','y']){const by=(s[k]-c.mid[k])*.01;for(const p of ['mid','left','right','up'])c[p][k]+=by}
  return best;
@@ -237,7 +240,7 @@ function calTick(dt){
  c.blinkMax=(open+c.down.blink)/2;tell(t('say_open'));calib=c;smooth=null;settle('down');begin();
 }
 function fail(msg){cal=null;show('home');if(usingCam){msg+=' '+t('retry');speak(msg);clearTimeout(retry);retry=setTimeout(startCal,10000)}$('msg').textContent=msg;$('start').disabled=false}
-function begin(){pend=null;source.begin?source.begin():source.restart();page=0;menu=0;show('words');paint()}
+function begin(){pend=null;refused=[];source.begin?source.begin():source.restart();page=0;menu=0;show('words');paint()}
 
 let lm;
 async function startCam(){

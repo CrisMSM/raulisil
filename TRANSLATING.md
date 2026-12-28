@@ -1,6 +1,6 @@
 # Add a language
 
-This covers `eyes.html`, which is ready for any language. The full app, `index.html`, understands words typed in many languages when an AI is connected, but its buttons are still English only. Moving them into these files is a very welcome contribution.
+This covers `eyes.html`, which is ready for any language. The full app, `index.html`, is in English and European Portuguese. To correct its Portuguese, change the right hand side in `languages/full-pt.js`, and the sentences in `languages/sentences-pt.js`. Another language there needs both files, because each language has its own sentence rules. That is a very welcome contribution, but it takes some coding.
 
 1. Copy `languages/en.json` and name it with your language's two letter code, such as `fr.json`.
 2. Translate the text on the **right** of each colon under `text`. Leave the names on the left, and anything in curly brackets such as `{n}`, as they are.
