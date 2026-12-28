@@ -11,6 +11,8 @@ This project is called Raulisil and holds both apps. Both work with no AI. On it
 
 **[Try Raulisil](https://crismsm.github.io/raulisil/)**, the full app, or **[try Raulisil Eyes](https://crismsm.github.io/raulisil/eyes.html)**, eyes only.
 
+New here? Read **[how to use both apps](https://crismsm.github.io/raulisil/guide.html)**.
+
 ## What it is for
 
 Raulisil exists for **accessibility first**: people who find speaking, typing or using their hands difficult. When a choice has to be made, their needs come first.
@@ -55,7 +57,7 @@ Neither app translates or replaces sign language. Eye control never relies on so
 | Look left, up or right and hold | Chooses that word or sentence |
 | Close your eyes until it speaks or flashes | More words, then the menu, then settings |
 | Close your eyes for 3 seconds | Goes straight to the menu. Settings and Pause are there too |
-| Look at the middle | Rest between choices |
+| Look at the middle | Needed for a moment before each new choice, after 1.5 seconds to read |
 
 One tap is needed to start and to allow the camera. After that everything can be done by eye, including the accuracy test.
 

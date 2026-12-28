@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Raulisil Eyes</title>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
 <main id="home" class="page">
@@ -14,12 +14,14 @@
 <p data-t="intro_2"></p>
 <p data-t="intro_3"></p>
 <div class="btns"><button class="go" id="start" data-t="start" disabled></button><button id="keys" disabled></button></div>
+<p><a id="howTo" href="guide.html" data-t="how_to" style="color:inherit" onclick="this.href='guide.html?lang='+document.getElementById('lang').value"></a></p>
 <p id="msg" role="status"></p>
 <p id="story" data-t="story"></p>
 <p class="dim" data-t="privacy"></p>
 <p class="dim" data-t="safety"></p>
 </main>
 <main id="stage" hidden>
+<h1 class="vh" data-t="title">Raulisil Eyes</h1>
 <div id="grid">
 <div class="tile" id="up" role="button" tabindex="0"><i></i><span></span></div>
 <div class="tile" id="left" role="button" tabindex="0"><i></i><span></span></div>
@@ -29,7 +31,7 @@
 </div>
 <div id="foot">
 <button id="menuBtn" data-t="menu"></button><button id="quit" data-t="stop"></button>
-<input id="dwell" type="range" min="0.5" max="3" step="0.1" value="1.4" hidden>
+<input id="dwell" type="range" min="0.5" max="3" step="0.1" value="2" hidden>
 </div>
 </main>
 <main id="result" class="page" hidden>
@@ -41,7 +43,7 @@
 <div class="btns"><button class="go" id="again" data-t="test_again"></button><button id="toWords" data-t="to_words"></button></div>
 </main>
 <div id="flash" aria-hidden="true"></div>
-<video id="cam" class="off" playsinline muted autoplay></video>
-<script type="module">import {start} from './app.js?v=7';start(document)</script>
+<video id="cam" aria-hidden="true" class="off" playsinline muted autoplay></video>
+<script type="module">import {start} from './app.js?v=8';start(document)</script>
 </body>
 </html>

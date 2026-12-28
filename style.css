@@ -42,3 +42,5 @@ select{font:inherit;color:inherit;background:var(--bg);border:2px solid var(--in
 #flash{position:fixed;inset:0;z-index:9;background:#fff36b;opacity:0;pointer-events:none}
 #story{border-top:2px solid var(--ink);margin-top:24px;padding-top:16px}
 @media(max-height:500px){.tile{font-size:17px;line-height:1.15;padding:4px 8px}#grid{gap:6px;padding:6px}#foot{padding:6px}#foot button{min-height:44px;padding:4px}#said{font-size:20px}#hint{font-size:15px}#cam{max-width:110px}}
+#home:focus,#stage:focus,#result:focus{outline:none}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
