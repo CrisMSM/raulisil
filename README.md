@@ -1,5 +1,31 @@
 # Raulisil
 
+**[Em português](#em-português)** · **[In English](#in-english)**
+
+## Em português
+
+A Raulisil é grátis e de código aberto. Ajuda quem tem dificuldade em falar ou em escrever frases compridas. Funciona no telemóvel, no tablet e no computador, sem instalar nada e sem criar conta.
+
+| Página | O que faz |
+|---|---|
+| [Raulisil](https://crismsm.github.io/raulisil/?lang=pt) | A aplicação completa. Poucas palavras passam a uma frase dita em voz alta. “qr aga pf” dá “Quero água, por favor.” |
+| [Raulisil Eyes](https://crismsm.github.io/raulisil/eyes.html?lang=pt) | Falar só com os olhos, com a câmara normal. |
+| [Como usar](https://crismsm.github.io/raulisil/guide.html?lang=pt) | O guia das duas aplicações. |
+
+**Precisamos de quem fale português.** Esta é uma primeira versão, em português de Portugal, e ainda não foi revista por outras pessoas. Quem quiser corrigir só precisa de mudar o texto nestes ficheiros:
+
+| Ficheiro | O que tem |
+|---|---|
+| [`languages/full-pt.js`](languages/full-pt.js) | Os botões e as mensagens da aplicação completa |
+| [`languages/sentences-pt.js`](languages/sentences-pt.js) | Como poucas palavras passam a frases (é preciso saber um pouco de programação) |
+| [`languages/pt.json`](languages/pt.json) | As palavras e as frases da Raulisil Eyes |
+
+Quem não souber usar o GitHub pode [escrever aqui o que soa mal](https://github.com/CrisMSM/raulisil/issues), em português. Uma versão em português do Brasil também é muito bem-vinda.
+
+> **Isto não é um dispositivo médico.** Não foi testado com doentes. Nunca dependas dele numa emergência nem como única forma de pedir ajuda.
+
+## In English
+
 A free, open source way to say things with very few words, for people who find speaking or typing hard. Type, tap, use one switch, or use only your eyes with the ordinary camera on a phone or laptop. No account and no special hardware.
 
 | Page | What it does |
@@ -78,9 +104,17 @@ Then open http://localhost:8000. To use it on a phone it must be hosted on an ht
 
 Any phone, tablet or laptop with a camera and an up to date browser. It should work on Android, iPhone and iPad (iOS 16.4 or later), Windows, Mac and Linux. Layouts are checked at seven screen sizes in Chromium only. Real devices still need testers, above all iPads, Android phones and Firefox. Smart TVs, very old devices and browsers inside other apps may not allow the camera.
 
-## Add a language
+## Correct or add a language
 
-You do not need to code. See [TRANSLATING.md](TRANSLATING.md). English and European Portuguese are included. The Portuguese still needs checking by a native speaker.
+You can correct the wording without coding. Change the text in these files, or open an [issue](https://github.com/CrisMSM/raulisil/issues) and say what sounds wrong.
+
+| File | What it holds |
+|---|---|
+| `languages/en.json` and `languages/pt.json` | Raulisil Eyes: buttons, messages, words and sentences, in English and Portuguese |
+| `languages/full-pt.js` | The full app's buttons and messages in Portuguese |
+| `languages/sentences-pt.js` | How a few Portuguese words become sentences in the full app. This one needs some coding |
+
+To add a new language, see [TRANSLATING.md](TRANSLATING.md). The Portuguese is European Portuguese and still needs checking by native speakers.
 
 ## Help improve it
 

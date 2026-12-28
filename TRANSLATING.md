@@ -1,4 +1,14 @@
-# Add a language
+# Correct or add a language
+
+## Correct the Portuguese
+
+* `languages/full-pt.js`: the full app's buttons and messages. Change only the right hand side.
+* `languages/sentences-pt.js`: how short words become sentences. This one needs some coding.
+* `languages/pt.json`: Raulisil Eyes. Change only the text on the right of each colon.
+
+If you do not use GitHub files, [open an issue](https://github.com/CrisMSM/raulisil/issues) in Portuguese or English and say what sounds wrong.
+
+## Add a new language
 
 This covers `eyes.html`, which is ready for any language. The full app, `index.html`, is in English and European Portuguese. To correct its Portuguese, change the right hand side in `languages/full-pt.js`, and the sentences in `languages/sentences-pt.js`. Another language there needs both files, because each language has its own sentence rules. That is a very welcome contribution, but it takes some coding.
 
