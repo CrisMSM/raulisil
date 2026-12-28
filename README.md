@@ -5,11 +5,11 @@ A free, open source way to say things with very few words, for people who find s
 | Page | What it does |
 |---|---|
 | [Raulisil](https://crismsm.github.io/raulisil/), `index.html` | The full app. A few words become a sentence to speak. Every way of using it, including eyes. English for now. |
-| [Morgado](https://crismsm.github.io/raulisil/eyes.html), `eyes.html` | Eyes only, with a fixed set of words. English and Portuguese. |
+| [Raulisil Eyes](https://crismsm.github.io/raulisil/eyes.html), `eyes.html` | Eyes only, with a fixed set of words. English and Portuguese. |
 
 This project is called Raulisil and holds both apps. Both work with no AI. On its own, Raulisil makes sentences from a few hundred everyday English words, even with the vowels left out, and speaks anything else as typed. It can also connect to an AI of your choice for fuller sentences, next words, other languages and answers. See Settings in the app.
 
-**[Try Raulisil](https://crismsm.github.io/raulisil/)**, the full app, or **[try Morgado](https://crismsm.github.io/raulisil/eyes.html)**, eyes only.
+**[Try Raulisil](https://crismsm.github.io/raulisil/)**, the full app, or **[try Raulisil Eyes](https://crismsm.github.io/raulisil/eyes.html)**, eyes only.
 
 ## What it is for
 
@@ -28,7 +28,7 @@ None of this has been tested with these groups yet. It is where we hope to be us
 | Temporary loss of speech or hand use, such as after surgery or an injury | Whichever way is easiest that day | Tiredness, medicines, lying flat |
 | Older people | Tap words, with large buttons | Glasses, drooping eyelids, small phone screens |
 | Blind people | Full app: one switch with choices read aloud | Eye control is not suitable, because you need to see the choices |
-| Deaf people | Raulisil: type or tap a few words, and it speaks the sentence to people who do not sign. Morgado if using their hands is hard. | It cannot tell them what the other person says back. Choices made by eye also flash the screen. It does not translate sign language. |
+| Deaf people | Raulisil: type or tap a few words, and it speaks the sentence to people who do not sign. Raulisil Eyes if using their hands is hard. | It cannot tell them what the other person says back. Choices made by eye also flash the screen. It does not translate sign language. |
 
 It is a gift, not a product. **Please do not sell it.** The licence does not ban business use, because open source licences cannot. It does require anyone who shares or hosts a changed version to publish their code under the same terms, so improvements stay free for everyone.
 
@@ -95,6 +95,6 @@ Everything here is free and always will be, whether or not anyone donates. Donat
 
 GNU Affero General Public License v3.0 only, see [LICENSE](LICENSE). In plain words: anyone may use, change and share this, but anyone who passes on a changed version, or runs one as an online service, must share their source code under the same licence. Improvements stay free for everyone.
 
-You are welcome to use the names Raulisil and Morgado for your own version, or choose another. If you change it, please say that it is a changed version, so people know which one they are using.
+You are welcome to use the name Raulisil for your own version, or choose another. If you change it, please say that it is a changed version, so people know which one they are using.
 
 Eye tracking uses Google MediaPipe under Apache 2.0, see [NOTICE](NOTICE).
