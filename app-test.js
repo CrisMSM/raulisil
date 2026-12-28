@@ -157,7 +157,7 @@ function step(dir,dt){
  else if(!dir)hold={dir:null,t:0};
  else{
   if(hold.dir!==dir)hold={dir,t:0};
-  hold.t+=dt;
+  hold.t+=calib?.small&&usingCam&&dir!=='down'?dt*.6:dt;
   if(hold.t>=need(dir)){settle(dir);choose(dir)}
  }
  const p=hold.dir?hold.t/need(hold.dir):0;
@@ -207,7 +207,11 @@ function classify(s,c){
  const order=['left','right','up'].sort((a,b)=>near[b]-near[a]),top=order[0];
  /* A box the person has just said no to needs a much clearer look */
  const least=refused.includes(top)?.85:hold.dir===top?.28:top==='up'?.34:.42;
- const best=v[top]>least&&near[top]>.6&&near[top]-near[order[1]]>(hold.dir===top?.04:.12)?top:null;
+ const sure=v[top]>least&&near[top]>.6&&near[top]-near[order[1]]>(hold.dir===top?.04:.12)?top:null;
+ /* People look at the word itself, which is a much smaller look than past the edge in the setup.
+    A small look counts too if its direction is clear, but it has to be held for longer (see step). */
+ c.small=!sure&&!refused.includes(top)&&v[top]>(hold.dir===top?.19:.24)&&near[top]>.8&&near[top]-near[order[1]]>.12;
+ const best=sure||(c.small?top:null);
  /* While resting near the middle, follow slow head drift. It must be slow and small: people also rest their eyes near the
     middle when they read a box, and following that would move the middle towards the box until it stopped working. */
  const now=performance.now(),dt=Math.min(.1,(now-(c.at??now))/1000);c.at=now;c.home??={...c.mid};

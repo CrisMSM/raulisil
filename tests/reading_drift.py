@@ -23,7 +23,7 @@ with sync_playwright() as p:
         fps = g.evaluate('new Promise(r=>{let n=0,t=performance.now();(function f(){n++;performance.now()-t>1000?r(n):requestAnimationFrame(f)})()})')
         L = {'eyeLookDownLeft': low, 'eyeLookDownRight': low}
         # reads the box in small glances, a little further each time, then looks at it properly
-        for n, ms in ((.13, 6000), (.24, 6000)): g.evaluate('f=>window.force=f', {**X(sign * n), **L}); g.wait_for_timeout(ms)
+        for n, ms in ((.08, 6000), (.13, 6000)): g.evaluate('f=>window.force=f', {**X(sign * n), **L}); g.wait_for_timeout(ms)
         w = g.inner_text('#' + side); g.evaluate('f=>window.force=f', X(sign * .36))
         try: g.wait_for_function('w=>document.querySelector("#said").innerText==w', arg=w, timeout=15000); print('ok', 'reading low' if low else '', side, 'frames a second', fps, flush=True)
         except Exception: bad = 1; print('STOPPED WORKING', 'reading low' if low else '', side, 'frames a second', fps, g.evaluate('JSON.stringify(eye.state().calib.mid)'), flush=True)
