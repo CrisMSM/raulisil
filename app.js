@@ -47,7 +47,9 @@ const PLAIN={close_more:'more',close_menu:'menu',close_settings:'settings',close
 const down=k=>t(usingCam?k:PLAIN[k]);
 function setTiles(l,u,r,d){[l,u,r,d].forEach((text,i)=>$(DIRS[i]).querySelector('span').textContent=text)}
 const look=()=>JSON.stringify([source.title(),source.hint(),source.options().map(x=>x.label)]);
+const menuAfter=()=>Math.max(3,Math.ceil(+$('dwell').value+1.5));
 function paint(){
+ $('menuBtn').textContent=usingCam?t('menu_eyes',{n:menuAfter()}):t('menu');
  for(const d of DIRS)$(d).classList.remove('target');
  if(menu){
   const m=[[t('go_back'),t(source.canRepeat()?'say_again':'remove_word'),t('start_again'),down('close_settings')],
@@ -214,7 +216,7 @@ async function startCam(){
  }
 }
 
-let polled=0,ended=false;
+let polled=0,ended=false,jumped=false;
 (function tick(){
  if(ended)return;
  const now=performance.now(),dt=Math.min(.1,(now-last)/1000);last=now;
@@ -229,9 +231,11 @@ let polled=0,ended=false;
   }
   /* If the choices change by themselves, redraw only while the eyes are resting */
   if(mode==='words'&&!menu&&!hold.dir&&now-polled>300){polled=now;if(look()!==painted)paint()}
-  if(mode==='paused'){shut=d==='blink'||d==='down'?shut+dt:0;if(shut>3){shut=0;armed=false;rest=0;tell(t('say_open'));show('words');paint()}}else
+  if(mode==='paused'){shut=d==='blink'||d==='down'?shut+dt:0;if(shut>3){shut=0;jumped=true;armed=false;rest=0;tell(t('say_open'));show('words');paint()}}else
   /* A normal blink is ignored; eyes kept closed count as a choice */
-  if(d==='blink'){shut+=dt;if(shut>.35)step('down',dt)}else{shut=0;step(d,dt)}
+  if(d==='blink'){shut+=dt;if(shut>.35)step('down',dt);
+   /* Eyes kept closed for 3 seconds, or longer with a long hold time, go straight to the menu, wherever the person is */
+   if(shut>menuAfter()&&mode==='words'&&!jumped){jumped=true;armed=false;rest=0;page=0;menu=1;tell(t('say_open')+' '+t('menu'));paint()}}else{if(d!==null||shut)jumped=false;shut=0;step(d,dt)}
  }
  requestAnimationFrame(tick);
 })();
