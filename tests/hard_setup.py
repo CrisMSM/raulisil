@@ -1,5 +1,5 @@
 """The setup must finish when a look is small, cannot be seen, or the middle was read wrongly. Run: python3 tests/hard_setup.py"""
-import functools, http.server, pathlib, sys, threading
+import functools, os, http.server, pathlib, sys, threading
 from playwright.sync_api import sync_playwright
 root = pathlib.Path(__file__).parent.parent
 class Quiet(http.server.SimpleHTTPRequestHandler):
@@ -14,7 +14,7 @@ with sync_playwright() as p:
     b = p.chromium.launch(args=['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'])
     for name, c in ((n, c) for n, c in CASES.items() if not sys.argv[1:] or n in sys.argv[1:]):
         g = b.new_page(viewport={'width': 390, 'height': 760}); errs = []; g.on('pageerror', lambda e: errs.append(str(e)))
-        g.goto(f'http://127.0.0.1:{srv.server_port}/eyes.html?lang=en#selftest'); g.click('#start:enabled')
+        g.goto(f'http://127.0.0.1:{srv.server_port}/{os.environ.get("PAGE","eyes.html")}?lang=en#selftest'); g.click('#start:enabled')
         g.wait_for_function('eye.state().mode=="cal"', timeout=200000)
         g.evaluate('''([E,first,every])=>{let seen=false;setInterval(()=>{const t=document.querySelector('.tile.target');if(t)seen=true;
           eye.sample(window.force||(t?E[t.id]:!seen&&first?first:{}))},every);eye.startCal()}''', [dict(left=c['left'], right=c['right'], up=UP, down=SHUT), c.get('first'), c.get('every', 33)])

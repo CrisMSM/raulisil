@@ -1,6 +1,6 @@
 """Runs the page with simulated eyes in every language. Needs: pip install playwright. Run: python3 tests/simulated_eyes.py
 This proves the page works. It does not prove it reads real eyes well."""
-import functools, http.server, json, pathlib, sys, threading
+import functools, os, http.server, json, pathlib, sys, threading
 from playwright.sync_api import sync_playwright
 root = pathlib.Path(__file__).parent.parent
 class Quiet(http.server.SimpleHTTPRequestHandler):
@@ -14,7 +14,7 @@ with sync_playwright() as p:
     for f in sorted(f for f in (root / 'languages').glob('*.json') if f.stem != 'index' and (not sys.argv[1:] or f.stem in sys.argv[1:])):
         g = b.new_page(viewport={'width': 390, 'height': 760}); errs = []
         g.on('pageerror', lambda e: errs.append(str(e)))
-        g.goto(f'http://127.0.0.1:{srv.server_port}/eyes.html?lang={f.stem}#selftest')
+        g.goto(f'http://127.0.0.1:{srv.server_port}/{os.environ.get("PAGE","eyes.html")}?lang={f.stem}#selftest')
         g.click('#start:enabled')
         g.wait_for_function('eye.state().mode=="cal"', timeout=120000)      # software and camera started
         # a person who is slow to look right: the setup must wait and ask again, not give up or start over
