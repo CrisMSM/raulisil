@@ -54,7 +54,7 @@ summary{cursor:pointer;font-weight:700;min-height:56px;padding-block:10px}
 <h1>Raulisil</h1>
 <p>Type, tap or speak a little. Pick what you meant. Skip vowels to go faster, and add them only when a word is unclear.</p>
 <p><a href="eyes.html" style="color:inherit">Morgado, the eyes only version, in English and Portuguese</a></p>
-<div class="two" role="group" aria-label="What do you want to do?"><button id="mSay" data-scan aria-pressed="true">Say something</button><button id="mAsk" data-scan aria-pressed="false">Ask or do something</button></div>
+<div class="two" id="modes" hidden role="group" aria-label="What do you want to do?"><button id="mSay" data-scan aria-pressed="true">Say something</button><button id="mAsk" data-scan aria-pressed="false">Ask or do something</button></div>
 </div></div>
 
 <div class="band stage"><div class="in">
@@ -107,7 +107,7 @@ summary{cursor:pointer;font-weight:700;min-height:56px;padding-block:10px}
 <button id="autoB" aria-pressed="false" style="width:100%">Always open in one switch mode: off</button><p class="dim" style="margin:10px 0 24px">Leave this off unless the person uses one switch every day. When it is off, the app always opens in a normal mode, with reading aloud off.</p>
 <button id="asNew" style="width:100%;margin-bottom:24px">Show the first screen, as a new person sees it</button>
 <details id="aiBox"><summary>Smarter guesses: connect an AI (optional)</summary>
-<p class="dim">Without an AI it makes sentences from everyday English words, and speaks anything else as you typed it. Connect one for fuller sentences, next words, other languages and answers. It works with services that use the common "chat completions" format, or with a model running on your own computer.</p>
+<p class="dim">Without an AI it makes sentences from everyday English words, and speaks anything else as you typed it. Connect one for fuller sentences, next words and other languages. It also adds Ask or do something, for questions, messages and lists. It works with services that use the common "chat completions" format, or with a model running on your own computer.</p>
 <label for="aiUrl">Web address</label><input id="aiUrl" autocomplete="off" placeholder="http://localhost:11434/v1">
 <label for="aiModel" style="margin-top:14px">Model name</label><input id="aiModel" autocomplete="off">
 <label for="aiKey" style="margin-top:14px">Key, if it needs one</label><input id="aiKey" type="password" autocomplete="off">
@@ -635,7 +635,7 @@ const eyes={language:'en',begin(){},
   if(eyeStep){const plainly={label:'Say my words as they are',quiet:true,run(){stopLive();line=w;$('said').textContent=w;show('s3');speak(w,$('saidMsg'))}},plain1=mode==='say'?[plainly]:[];
    return ready()?[...picks.map((p,i)=>({label:p.title,quiet:true,run(){choose(i)}})),press('none','None of these'),edit,...plain1]:busy?[edit]:[press('ask','Try again'),edit,...plain1]}
   const wait=w&&stale('tags')&&Date.now()-eyeWait<6000,gap={label:''};
-  return[...(w?[{label:mode==='say'?'Choose a sentence':'Choose a request',run(){eyeStep='pick';if(!ready())$('ask').click()}}]:[]),...(wait?[gap,gap]:stale('tags')?[]:[...$('unclear').querySelectorAll('button'),...$('tags').children].map(b=>({label:b.textContent.replace(/^\+ /,''),run(){eyeWait=Date.now();b.click()}}))),...Object.keys(GROUPS).map(g=>({label:g,run(){eyeGroup=g}})),{label:mode==='say'?'Ask or do something':'Say something',run(){setMode(mode==='say'?'ask':'say')}}]},
+  return[...(w?[{label:mode==='say'?'Choose a sentence':'Choose a request',run(){eyeStep='pick';if(!ready())$('ask').click()}}]:[]),...(wait?[gap,gap]:stale('tags')?[]:[...$('unclear').querySelectorAll('button'),...$('tags').children].map(b=>({label:b.textContent.replace(/^\+ /,''),run(){eyeWait=Date.now();b.click()}}))),...Object.keys(GROUPS).map(g=>({label:g,run(){eyeGroup=g}})),...(sample?[{label:mode==='say'?'Ask or do something':'Say something',run(){setMode(mode==='say'?'ask':'say')}}]:[])]},
  title:()=>saidOn()?line:!$('s4').hidden?(busy?'Thinking':plain(ans).trim().slice(0,150)+(ans.length>150?'…':'')):eyeStep?(ready()?'Which did you mean?':busy?'Working out what you mean':$('words').value):$('words').value.trim(),
  hint:()=>saidOn()?$('saidMsg').textContent:!$('s4').hidden?$('actMsg').textContent:eyeGroup||(eyeStep?(ready()||busy?'':$('msg').textContent):stale('tags')?'Finding your next words':''),
  canRepeat:saidOn,repeat(){$('again').click()},remove(){if(!$('s4').hidden)$('back').click();else if(eyeStep)eyeStep='';else{eyeWait=Date.now();$('undo').click()}},restart(){eyeStep=eyeGroup='';$('clear').click()}};
@@ -646,7 +646,7 @@ async function openEyes(){
  try{const {start}=await import(new URL('app.js?v=5',document.baseURI).href);await start(root,eyes,close)}catch(e){close();say('Eye control could not load. Check your internet and try again.')}}
 (async()=>{
  const c=window.claude;if(!c?.use)return;
- c.use('sample').then(s=>{sample=s;s?.limits?.().then(l=>canSearch=!!l.webSearch).catch(()=>{});});
+ c.use('sample').then(s=>{sample=s;$('modes').hidden=!s;if(!s&&mode==='ask')setMode('say');s?.limits?.().then(l=>canSearch=!!l.webSearch).catch(()=>{});});
  c.use('tts').then(t=>{tts=t});
  c.use('db').then(d=>{db=d});
  c.use('mcp').then(m=>{mcp=m;$('send2').hidden=!m});
