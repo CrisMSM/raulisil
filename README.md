@@ -1,0 +1,72 @@
+# Raulisil
+
+A free, open source way to say things with very few words, for people who find speaking or typing hard. Type, tap, use one switch, or use only your eyes with the ordinary camera on a phone or laptop. No account and no special hardware.
+
+| Page | What it does |
+|---|---|
+| `index.html`, Raulisil Few Words | The full app. A few words become a sentence to speak. Every way of using it, including eyes. English for now. |
+| `eyes.html`, Raulisil | Eyes only, with a fixed set of words. English and Portuguese. |
+
+Both work with no AI. Few Words can also connect to an AI of your choice for full sentences and next words. See Settings in the app.
+
+**Status: early prototype.** So far one person has tried it, with some missed left and right looks. We need testers, translators and people who use communication aids every day.
+
+> **This is not a medical device.** It has not been clinically tested or approved for use in hospitals or care homes. Never rely on it in an emergency or as the only way to call for help. Read [SAFETY.md](SAFETY.md) before trying it with anyone else.
+
+## Why it exists
+
+Raulisil joins the names of two cousins who were very dear to me. They were deaf. In our family we signed together, but people who did not know sign language could not understand them. I grew up aware of what that costs a person, and later worked on web accessibility. This is my way of giving something back. If it helps one person, it was worth making.
+
+Cris Morgado
+
+Raulisil does not translate or replace sign language. It is for people who cannot easily speak or use their hands. It never relies on sound alone: every choice also flashes the screen, and vibrates on phones that allow it.
+
+## How it works
+
+| Do this | What happens |
+|---|---|
+| Look left, up or right and hold | Chooses that word or sentence |
+| Close your eyes until it speaks or flashes | More words, then the menu, then settings |
+| Look at the middle | Rest between choices |
+
+One tap is needed to start and to allow the camera. After that everything can be done by eye, including the accuracy test.
+
+## Privacy
+
+Video is read on the device. It is never recorded or sent anywhere. The pages contact no other server than the one hosting them, unless you connect an AI. Then your words and saved notes go to that AI, never the video.
+
+## Run it
+
+It is a plain web page with no build step. From this folder:
+
+    python3 -m http.server
+
+Then open http://localhost:8000. To use it on a phone it must be hosted on an https address, because browsers only allow the camera there. Any static host works.
+
+## What it runs on
+
+Any phone, tablet or laptop with a camera and an up to date browser. It should work on Android, iPhone and iPad (iOS 16.4 or later), Windows, Mac and Linux. Layouts are checked at seven screen sizes in Chromium only. Real devices still need testers, above all iPads, Android phones and Firefox. Smart TVs, very old devices and browsers inside other apps may not allow the camera.
+
+## Add a language
+
+You do not need to code. See [TRANSLATING.md](TRANSLATING.md). English and European Portuguese are included. The Portuguese still needs checking by a native speaker.
+
+## Help improve it
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). The most useful things right now:
+
+1. Your accuracy result, with your device, light, and whether you wear glasses.
+2. Better left and right detection.
+3. Advice from speech and language therapists, occupational therapists and people who use eye control.
+
+## Support
+
+Everything here is free and always will be, whether or not anyone donates. Donations are optional and unlock nothing. The app itself never asks the people using it for money.
+
+## Licence
+
+GNU Affero General Public License v3.0 only, see [LICENSE](LICENSE). In plain words: anyone may use, change and share this, but anyone who passes on a changed version, or runs one as an online service, must share their source code under the same licence. Improvements stay free for everyone.
+
+The name Raulisil belongs to this project. Please give a changed version a different name.
+
+Eye tracking uses Google MediaPipe under Apache 2.0, see [NOTICE](NOTICE).

@@ -1,0 +1,8 @@
+Raulisil
+Copyright 2026 Cris Morgado and contributors
+Licensed under the GNU Affero General Public License, version 3.0 only.
+
+This product includes MediaPipe Tasks Vision 0.10.14 and the Face Landmarker model
+(vendor/), by The MediaPipe Authors / Google, licensed under the Apache License, Version 2.0 (vendor/LICENSE-APACHE-2.0).
+Files are unmodified. vision_bundle.mjs is renamed vision.js and face_landmarker.task is renamed face.bin.
+https://github.com/google-ai-edge/mediapipe

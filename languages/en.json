@@ -1,0 +1,200 @@
+{
+ "name": "English",
+ "speech": "en-GB",
+ "direction": "ltr",
+ "text": {
+  "language": "Language",
+  "title": "Raulisil",
+  "intro_1": "Say things using only your eyes. Look left, up or right to choose. Close your eyes for more words and the menu, and keep them closed until it speaks or the screen flashes. Look back to the middle between choices.",
+  "intro_2": "On a phone, prop it up at eye level and look past the edge of the screen. It speaks and flashes when it has chosen. Keep your head still, with light on your face.",
+  "intro_3": "After you press Start and allow the camera, everything works with your eyes only.",
+  "start": "Start with my camera",
+  "try_keys": "Try it with arrow keys",
+  "try_touch": "Try it with touch",
+  "privacy": "Your video is read on this device. It is never recorded or sent anywhere.",
+  "safety": "This is a prototype, not a medical device. Never rely on it in an emergency or as the only way to call for help.",
+  "test": "Test my accuracy",
+  "setup": "Set up my eyes again",
+  "stop": "Stop",
+  "your_result": "Your result",
+  "correct": "correct",
+  "wrong": "wrong direction",
+  "none": "no choice made",
+  "result_help": "Look left to test again, or right for the words. You can also tap.",
+  "test_again": "Test again",
+  "to_words": "Go to the words",
+  "go_back": "Go back",
+  "say_again": "Say it again",
+  "remove_word": "Remove last word",
+  "start_again": "Start again",
+  "slower": "Slower",
+  "faster": "Faster",
+  "pause": "Pause",
+  "close_settings": "Close your eyes for settings",
+  "close_more": "Close your eyes for more",
+  "close_back": "Close your eyes to go back",
+  "close_menu": "Close your eyes for the menu",
+  "close_beep": "Close your eyes until it speaks or flashes",
+  "close_until_open": "Close your eyes until it speaks or flashes",
+  "menu": "Menu",
+  "settings": "Settings",
+  "hold_seconds": "Hold time {n} seconds",
+  "look_word": "Look at a word",
+  "said_aloud": "Said aloud",
+  "which": "Which did you mean?",
+  "paused": "Paused",
+  "paused_help": "Close your eyes for 3 seconds to carry on",
+  "look_this": "Look at this one",
+  "look_here": "Look here",
+  "count": "{a} of {b}",
+  "setting_up": "Setting up {a} of {b}",
+  "edge_left": "Look left, past the edge",
+  "edge_right": "Look right, past the edge",
+  "edge_up": "Look up, past the edge",
+  "say_mid": "Look at the middle",
+  "say_left": "Look left",
+  "say_right": "Look right",
+  "say_up": "Look up",
+  "say_down": "Close your eyes",
+  "say_open": "Open your eyes.",
+  "dir_left": "left",
+  "dir_right": "right",
+  "dir_up": "up",
+  "dir_down": "closed eyes",
+  "nothing": "nothing",
+  "saw": "It saw instead: {list}",
+  "average": "Average time for a correct choice: {a} seconds, including the {b} second hold.",
+  "result_good": "Promising. Try again on another day and in different light to see if it holds up.",
+  "result_wrong": "Too many wrong picks. Try a longer hold time, or set up your eyes again.",
+  "result_missed": "It often missed your choice. Try more light on your face, or set up your eyes again.",
+  "fail_face": "I could not see your face. Check the light and that you are in view.",
+  "fail_closed": "I could not tell when you closed your eyes. Move a little closer, add light, and take glasses off if you can.",
+  "fail_look": "I could not tell when you looked: {list}. Move a little closer, add light, and take glasses off if you can.",
+  "retry": "Trying again by itself in 10 seconds.",
+  "loading": "Loading the eye tracking. This can take a minute the first time.",
+  "allow_camera": "Eye tracking loaded. Now allow the camera. If the page reloads, press Start again.",
+  "camera_blocked": "The camera is blocked. Allow it in your browser, then press Start again.",
+  "camera_none": "No camera found on this device.",
+  "load_failed": "The eye tracking did not load. Check your internet and try again.",
+  "no_face": "I cannot see your face",
+  "hold_box": "Press and hold a box",
+  "hold_key": "Hold an arrow key",
+  "say_words": "Words",
+  "say_more": "More words",
+  "say_next": "Next",
+  "story": "Named with love after two dear cousins, who were deaf and taught me early that everyone deserves to be understood."
+ },
+ "words": {
+  "help": {
+   "next": {
+    "bed": "get into bed",
+    "bathroom": "get to the bathroom",
+    "chair": "get into my chair",
+    "door": "open the door",
+    "phone": "use the phone",
+    "light": "turn on the light"
+   },
+   "say": [
+    "Can you help me {p}, please?",
+    "I need help to {p} now.",
+    "I will need help to {p} later."
+   ]
+  },
+  "drink": {
+   "next": {
+    "water": "water",
+    "tea": "tea",
+    "coffee": "coffee",
+    "juice": "juice",
+    "milk": "milk",
+    "squash": "squash"
+   },
+   "say": [
+    "Can I have some {p}, please?",
+    "No more {p}, thank you.",
+    "Would you like some {p}?"
+   ]
+  },
+  "pain": {
+   "next": {
+    "back": "back",
+    "head": "head",
+    "leg": "leg",
+    "stomach": "stomach",
+    "neck": "neck",
+    "arm": "arm"
+   },
+   "say": [
+    "My {p} hurts.",
+    "My {p} hurts. Please call the doctor.",
+    "My {p} feels better now."
+   ]
+  },
+  "yes": {
+   "say": [
+    "Yes, please.",
+    "Yes, that is right.",
+    "Yes, but not now."
+   ]
+  },
+  "no": {
+   "say": [
+    "No, thank you.",
+    "No, that is wrong.",
+    "Not yet."
+   ]
+  },
+  "thanks": {
+   "say": [
+    "Thank you.",
+    "Thank you for your help.",
+    "Thanks, that is enough."
+   ]
+  },
+  "food": {
+   "next": {
+    "breakfast": "breakfast",
+    "lunch": "lunch",
+    "dinner": "dinner",
+    "fruit": "fruit",
+    "soup": "soup",
+    "toast": "toast"
+   },
+   "say": [
+    "I would like {p}, please.",
+    "No {p} for me, thank you.",
+    "Can I have {p} a bit later?"
+   ]
+  },
+  "call": {
+   "next": {
+    "Mum": "Mum",
+    "doctor": "the doctor",
+    "carer": "my carer",
+    "friend": "my friend",
+    "family": "my family",
+    "nurse": "the nurse"
+   },
+   "say": [
+    "Please call {p}.",
+    "Can {p} call me back?",
+    "Please tell {p} I am fine."
+   ]
+  },
+  "visit": {
+   "next": {
+    "Mum": "Mum",
+    "doctor": "the doctor",
+    "carer": "my carer",
+    "friend": "my friend",
+    "family": "my family",
+    "nurse": "the nurse"
+   },
+   "say": [
+    "Can {p} visit today?",
+    "Can {p} visit tomorrow?",
+    "I am not up to seeing {p} today."
+   ]
+  }
+ }
+}

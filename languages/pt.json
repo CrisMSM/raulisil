@@ -1,0 +1,200 @@
+{
+ "name": "Português",
+ "speech": "pt-PT",
+ "direction": "ltr",
+ "text": {
+  "language": "Língua",
+  "title": "Raulisil",
+  "intro_1": "Fala usando só os olhos. Olha para a esquerda, para cima ou para a direita para escolher. Fecha os olhos para veres mais palavras e o menu, e só os abras quando ouvires a voz ou o ecrã piscar. Volta a olhar para o meio entre escolhas.",
+  "intro_2": "No telemóvel, põe-no à altura dos olhos e olha para lá da margem do ecrã. Ele fala e pisca quando a escolha está feita. Mantém a cabeça quieta e a cara com luz.",
+  "intro_3": "Depois de carregares em Começar e de deixares usar a câmara, tudo funciona só com os olhos.",
+  "start": "Começar com a câmara",
+  "try_keys": "Experimentar com as setas",
+  "try_touch": "Experimentar com o dedo",
+  "privacy": "O vídeo é lido neste aparelho. Nunca é gravado nem enviado.",
+  "safety": "Isto é um protótipo, não é um dispositivo médico. Nunca dependas dele numa emergência nem como única forma de pedir ajuda.",
+  "test": "Testar a precisão",
+  "setup": "Preparar os olhos outra vez",
+  "stop": "Parar",
+  "your_result": "O teu resultado",
+  "correct": "certas",
+  "wrong": "direção errada",
+  "none": "sem escolha",
+  "result_help": "Olha para a esquerda para repetir o teste, ou para a direita para ires às palavras. Também podes tocar.",
+  "test_again": "Repetir o teste",
+  "to_words": "Ir para as palavras",
+  "go_back": "Voltar",
+  "say_again": "Dizer outra vez",
+  "remove_word": "Apagar a última palavra",
+  "start_again": "Começar de novo",
+  "slower": "Mais devagar",
+  "faster": "Mais depressa",
+  "pause": "Pausa",
+  "close_settings": "Fecha os olhos para as definições",
+  "close_more": "Fecha os olhos para ver mais",
+  "close_back": "Fecha os olhos para voltar",
+  "close_menu": "Fecha os olhos para o menu",
+  "close_beep": "Fecha os olhos até ouvires a voz ou o ecrã piscar",
+  "close_until_open": "Fecha os olhos até ouvires a voz ou o ecrã piscar",
+  "menu": "Menu",
+  "settings": "Definições",
+  "hold_seconds": "Tempo de espera: {n} segundos",
+  "look_word": "Olha para uma palavra",
+  "said_aloud": "Dito em voz alta",
+  "which": "O que querias dizer?",
+  "paused": "Em pausa",
+  "paused_help": "Fecha os olhos 3 segundos para continuar",
+  "look_this": "Olha para esta",
+  "look_here": "Olha para aqui",
+  "count": "{a} de {b}",
+  "setting_up": "A preparar {a} de {b}",
+  "edge_left": "Olha para a esquerda, para lá da margem",
+  "edge_right": "Olha para a direita, para lá da margem",
+  "edge_up": "Olha para cima, para lá da margem",
+  "say_mid": "Olha para o meio",
+  "say_left": "Olha para a esquerda",
+  "say_right": "Olha para a direita",
+  "say_up": "Olha para cima",
+  "say_down": "Fecha os olhos",
+  "say_open": "Abre os olhos.",
+  "dir_left": "esquerda",
+  "dir_right": "direita",
+  "dir_up": "cima",
+  "dir_down": "olhos fechados",
+  "nothing": "nada",
+  "saw": "Em vez disso viu: {list}",
+  "average": "Tempo médio de uma escolha certa: {a} segundos, incluindo os {b} segundos de espera.",
+  "result_good": "Promete. Tenta outra vez noutro dia e com outra luz.",
+  "result_wrong": "Demasiadas escolhas erradas. Aumenta o tempo de espera ou prepara os olhos outra vez.",
+  "result_missed": "Falhou muitas escolhas. Põe mais luz na cara ou prepara os olhos outra vez.",
+  "fail_face": "Não consegui ver a tua cara. Vê se há luz e se estás à frente da câmara.",
+  "fail_closed": "Não percebi quando fechaste os olhos. Chega-te mais perto, põe mais luz e tira os óculos se puderes.",
+  "fail_look": "Não percebi quando olhaste para: {list}. Chega-te mais perto, põe mais luz e tira os óculos se puderes.",
+  "retry": "Vou tentar outra vez daqui a 10 segundos.",
+  "loading": "A carregar. Da primeira vez pode demorar um minuto.",
+  "allow_camera": "Está pronto. Agora deixa usar a câmara. Se a página recarregar, carrega outra vez em Começar.",
+  "camera_blocked": "A câmara está bloqueada. Autoriza-a no navegador e carrega outra vez em Começar.",
+  "camera_none": "Não encontrei nenhuma câmara neste aparelho.",
+  "load_failed": "Não carregou. Vê a tua internet e tenta outra vez.",
+  "no_face": "Não consigo ver a tua cara",
+  "hold_box": "Carrega numa caixa sem largar",
+  "hold_key": "Carrega numa seta sem largar",
+  "say_words": "Palavras",
+  "say_more": "Mais palavras",
+  "say_next": "Próxima",
+  "story": "O nome é uma homenagem, com carinho, a dois primos muito queridos, que eram surdos e me ensinaram cedo que todos merecem ser compreendidos."
+ },
+ "words": {
+  "ajuda": {
+   "next": {
+    "cama": "ir para a cama",
+    "casa de banho": "ir à casa de banho",
+    "cadeira": "sentar-me na cadeira",
+    "porta": "abrir a porta",
+    "telefone": "usar o telefone",
+    "luz": "acender a luz"
+   },
+   "say": [
+    "Podes ajudar-me a {p}, por favor?",
+    "Preciso de ajuda para {p} agora.",
+    "Mais logo preciso de ajuda para {p}."
+   ]
+  },
+  "beber": {
+   "next": {
+    "água": "água",
+    "chá": "chá",
+    "café": "café",
+    "sumo": "sumo",
+    "leite": "leite",
+    "limonada": "limonada"
+   },
+   "say": [
+    "Quero {p}, por favor.",
+    "Não quero mais {p}, obrigado.",
+    "Queres {p}?"
+   ]
+  },
+  "dor": {
+   "next": {
+    "costas": "nas costas",
+    "cabeça": "na cabeça",
+    "perna": "na perna",
+    "barriga": "na barriga",
+    "pescoço": "no pescoço",
+    "braço": "no braço"
+   },
+   "say": [
+    "Tenho dores {p}.",
+    "Tenho dores {p}. Chama o médico, por favor.",
+    "Já não me dói tanto {p}."
+   ]
+  },
+  "sim": {
+   "say": [
+    "Sim, por favor.",
+    "Sim, está certo.",
+    "Sim, mas agora não."
+   ]
+  },
+  "não": {
+   "say": [
+    "Não, obrigado.",
+    "Não, está errado.",
+    "Ainda não."
+   ]
+  },
+  "obrigado": {
+   "say": [
+    "Obrigado.",
+    "Obrigado pela tua ajuda.",
+    "Obrigado, já chega."
+   ]
+  },
+  "comer": {
+   "next": {
+    "pão": "pão",
+    "sopa": "sopa",
+    "fruta": "fruta",
+    "peixe": "peixe",
+    "carne": "carne",
+    "iogurte": "iogurte"
+   },
+   "say": [
+    "Quero comer {p}, por favor.",
+    "Não quero {p}, obrigado.",
+    "Posso comer {p} mais logo?"
+   ]
+  },
+  "ligar": {
+   "next": {
+    "mãe": "à minha mãe",
+    "médico": "ao médico",
+    "cuidador": "ao meu cuidador",
+    "amigo": "ao meu amigo",
+    "família": "à minha família",
+    "enfermeira": "à enfermeira"
+   },
+   "say": [
+    "Liga {p}, por favor.",
+    "Posso ligar {p}?",
+    "Diz {p} que estou bem."
+   ]
+  },
+  "visita": {
+   "next": {
+    "mãe": "a minha mãe",
+    "médico": "o médico",
+    "cuidador": "o meu cuidador",
+    "amigo": "o meu amigo",
+    "família": "a minha família",
+    "enfermeira": "a enfermeira"
+   },
+   "say": [
+    "Hoje posso ver {p}?",
+    "Amanhã posso ver {p}?",
+    "Hoje não me apetece ver {p}."
+   ]
+  }
+ }
+}
