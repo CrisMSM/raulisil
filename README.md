@@ -9,6 +9,16 @@ A free, open source way to say things with very few words, for people who find s
 
 Both work with no AI. Few Words can also connect to an AI of your choice for full sentences and next words. See Settings in the app.
 
+**[Try it now](https://crismsm.github.io/raulisil/)** or go straight to **[eyes only](https://crismsm.github.io/raulisil/eyes.html)**.
+
+## What it is for
+
+Raulisil exists for **accessibility first**: people who find speaking, typing or using their hands difficult. When a choice has to be made, their needs come first.
+
+Anyone may also use it to **work faster with fewer words**, at home or in their job. That is welcome, as long as it never makes the tool worse for the people it was made for.
+
+It is a gift, not a product. **Please do not sell it.** The licence does not ban business use, because open source licences cannot. It does require anyone who shares or hosts a changed version to publish their code under the same terms, so improvements stay free for everyone.
+
 **Status: early prototype.** So far one person has tried it, with some missed left and right looks. We need testers, translators and people who use communication aids every day.
 
 > **This is not a medical device.** It has not been clinically tested or approved for use in hospitals or care homes. Never rely on it in an emergency or as the only way to call for help. Read [SAFETY.md](SAFETY.md) before trying it with anyone else.
