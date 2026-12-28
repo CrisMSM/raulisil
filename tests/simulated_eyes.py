@@ -23,14 +23,18 @@ with sync_playwright() as p:
         g.evaluate('window.force=null'); g.wait_for_function('eye.state().mode=="words"', timeout=120000)
         look = lambda d, ms: (g.evaluate('d=>window.force=d', d), g.wait_for_timeout(ms))
         said = lambda: g.inner_text('#said')
-        till = lambda x: g.wait_for_function('x=>document.querySelector("#said").innerText==x', arg=x, timeout=30000)
+        till = lambda x: g.wait_for_function('x=>document.querySelector("#said").innerText==x[0]&&!document.querySelector("#hint").innerText.includes(x[1])', arg=[x, json.load(open(f))['text']['is_right']], timeout=60000)
         tile = lambda d: g.inner_text('#' + d)
         # looking right also drifts up a little, as real eyes do
         L, R, U = {'eyeLookOutLeft': .6, 'eyeLookInRight': .6}, {'eyeLookInLeft': .6, 'eyeLookOutRight': .6, 'eyeLookUpLeft': .15, 'eyeLookUpRight': .15}, {'eyeLookUpLeft': .4, 'eyeLookUpRight': .4}
         SHUT = {'eyeBlinkLeft': .7, 'eyeBlinkRight': .7}
         g.screenshot(path=f'/tmp/words-{f.stem}.png')
         # three choices in a row, straight from box to box, never looking at the middle
-        a = tile('up'); look(U, 10); till(a)
+        a = tile('up'); look(U, 10); g.wait_for_function('x=>document.querySelector("#hint").innerText.includes(x)', arg=json.load(open(f))['text']['is_right'], timeout=60000)
+        # closed eyes mean no: the same words come back and nothing was chosen
+        look(SHUT, 10); g.wait_for_function('x=>document.querySelector("#up").innerText==x', arg=a, timeout=60000); assert said() != a and g.evaluate('eye.state().menu') == 0, 'closed eyes must undo'
+        # doing nothing means yes
+        look({}, 1500); look(U, 10); till(a)
         b = tile('left'); tr = json.load(open(f))['text']; assert g.inner_text('#hint') == tr['read_time'], g.inner_text('#hint')
         # looking around to read, even staying on a box for 2 seconds, must not choose
         look(R, 2000); look(U, 300); look(L, 300); assert said() == a, 'reading must not choose'
@@ -40,11 +44,11 @@ with sync_playwright() as p:
         # looking on at the same box must not choose again, but says what to do
         look(R, 6000); assert said() == c, 'looking too long must not choose twice'
         # menu by keeping the eyes closed, then straight to a box
-        look(SHUT, 10); g.wait_for_function('eye.state().menu==1', timeout=30000); g.wait_for_timeout(1000)
-        look(L, 10); g.wait_for_function('eye.state().menu==0', timeout=30000)
+        look(SHUT, 10); g.wait_for_function('eye.state().menu==1', timeout=60000); g.wait_for_timeout(1000)
+        look(L, 10); g.wait_for_function('eye.state().menu==0', timeout=60000)
         # the head moves, so the middle now reads as left: it must recover, not freeze
         D = {'eyeLookOutLeft': .33, 'eyeLookInRight': .33}; look(D, 500); g.wait_for_function('eye.state().armed', timeout=90000); g.wait_for_timeout(3000)
-        a = tile('up'); look(U, 10); g.wait_for_function('b=>document.querySelector("#up").innerText!=b', arg=a, timeout=30000)
+        a = tile('up'); look(U, 10); g.wait_for_function('b=>document.querySelector("#up").innerText!=b', arg=a, timeout=60000)
         g.evaluate('eye.startCal()'); g.evaluate('window.force=null'); g.wait_for_function('eye.state().mode=="words"', timeout=120000)
         g.evaluate('eye.startTest()'); g.wait_for_function('eye.state().mode=="result"', timeout=300000)
         g.screenshot(path=f'/tmp/result-{f.stem}.png')

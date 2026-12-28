@@ -21,7 +21,7 @@ async function useLanguage(code){
 
 let lost=false,slip=0,away=0,lastDir='none',shut=0,page=0,menu=0,shown=[],painted='',usingCam=false,mode='home';
 let test=null,cal=null,calib=null,smooth=null,lastSample=0;
-let hold={dir:null,t:0},armed=true,last=performance.now(),reading=0,stuck=0,asked=false,centre=[],seen='home';
+let hold={dir:null,t:0},armed=true,last=performance.now(),reading=0,stuck=0,asked=false,centre=[],seen='home',pend=null;
 
 function show(name){mode=name;$('menuBtn').disabled=name!=='words';for(const id of ['home','stage','result'])$(id).hidden=id!==(['words','test','cal','paused'].includes(name)?'stage':name);$('cam').classList.toggle('off',!(usingCam&&!$('stage').hidden));
  /* Move keyboard and screen reader focus with the screen, so it is never left on something hidden */
@@ -95,8 +95,25 @@ function choose(dir){
  }
  if(dir==='down'){if(page<n-1)page++;else{page=0;menu=1}tell((usingCam?t('say_open')+' ':'')+t(menu?'menu':'say_more'));return paint()}
  const c=shown[DIRS.indexOf(dir)];if(!c?.label)return;
+ if(usingCam)return ask(c,dir);
  page=0;if(c.quiet){beep();flash()}else tell(c.label);
  c.run();paint();
+}
+/* The camera can get it wrong, so every choice made by eye is checked before it counts: closed eyes mean no, and no answer means yes.
+   A whole sentence is only shown at first, so a wrong one is never said aloud. */
+const sentence=c=>c.quiet||/[.!?]$/.test(c.label);
+function ask(c,dir){
+ pend={c,dir,t:0,shut:0};setTiles('','','',t('close_no'));$('said').textContent=c.label;$('hint').textContent=t('is_right')+' '+t('no_answer');
+ beep();flash();speak(sentence(c)?t('is_right'):c.label+'. '+t('is_right'));
+}
+function answer(yes){
+ const {c,dir}=pend;pend=null;
+ if(!yes){jumped=true;settle('down');beep(300);speak(t('choose_again')+' '+t('say_open'));return paint()}
+ page=0;settle(dir);if(!c.quiet&&sentence(c))tell(c.label);c.run();paint();
+}
+function askTick(d,dt){
+ if(d==='blink'){if((pend.shut+=dt)>.7)answer(false);return}
+ pend.shut=0;if(smooth&&(pend.t+=dt)>Math.max(3,1.9*$('dwell').value))answer(true);
 }
 
 /* Hold a direction to choose, then return to the middle before the next one */
@@ -190,7 +207,7 @@ function sample(b){
 }
 const ORDER=['mid','left','right','up','down'];
 let retry;
-function startCal(){clearTimeout(retry);cal={i:0,t:0,got:[],out:{},tries:0};show('cal');calPaint()}
+function startCal(){pend=null;clearTimeout(retry);cal={i:0,t:0,got:[],out:{},tries:0};show('cal');calPaint()}
 function calPaint(again){
  setTiles('','','','');const k=ORDER[cal.i];
  for(const d of DIRS)$(d).classList.toggle('target',d===k);
@@ -220,7 +237,7 @@ function calTick(dt){
  c.blinkMax=(open+c.down.blink)/2;tell(t('say_open'));calib=c;smooth=null;settle('down');begin();
 }
 function fail(msg){cal=null;show('home');if(usingCam){msg+=' '+t('retry');speak(msg);clearTimeout(retry);retry=setTimeout(startCal,10000)}$('msg').textContent=msg;$('start').disabled=false}
-function begin(){source.begin?source.begin():source.restart();page=0;menu=0;show('words');paint()}
+function begin(){pend=null;source.begin?source.begin():source.restart();page=0;menu=0;show('words');paint()}
 
 let lm;
 async function startCam(){
@@ -266,10 +283,11 @@ let polled=0,ended=false,jumped=false;
   if(!d&&usingCam&&calib){
    if(now-lastSample>500)smooth=null;
    d=smooth?classify(smooth,calib):null;
-   if(mode==='words'&&lost!==!smooth){lost=!smooth;if(lost)$('hint').textContent=t('no_face');else paint()}
+   if(mode==='words'&&lost!==!smooth){lost=!smooth;if(lost)$('hint').textContent=t('no_face');else if(pend)$('hint').textContent=t('is_right')+' '+t('no_answer');else paint()}
   }
   /* If the choices change by themselves, redraw only while the eyes are resting */
-  if(mode==='words'&&!menu&&!hold.dir&&now-polled>300){polled=now;if(look()!==painted)paint()}
+  if(mode==='words'&&!pend&&!menu&&!hold.dir&&now-polled>300){polled=now;if(look()!==painted)paint()}
+  if(pend&&mode==='words')askTick(d,dt);else
   if(mode==='paused'){shut=d==='blink'||d==='down'?shut+dt:0;if(shut>3){shut=0;jumped=true;settle('down');tell(t('say_open'));show('words');paint()}}else
   /* A normal blink is ignored; eyes kept closed count as a choice */
   if(d==='blink'){shut+=dt;if(shut>.35)step('down',dt);
@@ -282,6 +300,7 @@ let polled=0,ended=false,jumped=false;
 /* A key or a tap chooses at once. The short gap stops a shaky hand choosing twice. */
 let pressed=0;
 function press(d){if(ended)return;const now=performance.now();if(now-pressed<400)return;pressed=now;
+ if(pend)return answer(d!=='down');
  if(mode==='paused'){settle();show('words');return paint()}
  if(['words','test','result'].includes(mode))choose(d)}
 const KEY={ArrowLeft:'left',ArrowUp:'up',ArrowRight:'right',ArrowDown:'down'};
@@ -289,7 +308,7 @@ addEventListener('keydown',e=>{if(!ended&&KEY[e.key]&&!$('stage').hidden&&e.targ
 $('start').onclick=startCam;
 $('keys').onclick=()=>{wake();begin()};
 for(const d of DIRS){$(d).onclick=()=>press(d);$(d).onkeydown=e=>{if(!e.repeat&&(e.key==='Enter'||e.key===' ')){e.preventDefault();press(d)}}}
-$('menuBtn').onclick=()=>{menu=menu?0:1;paint()};$('again').onclick=startTest;$('toWords').onclick=begin;
+$('menuBtn').onclick=()=>{pend=null;menu=menu?0:1;paint()};$('again').onclick=startTest;$('toWords').onclick=begin;
 $('quit').onclick=()=>{const s=$('cam').srcObject;if(s)s.getTracks().forEach(t=>t.stop());$('cam').srcObject=null;speechSynthesis.cancel();ended=true;clearTimeout(retry);if(onClose)onClose();else location.reload()};
 if(location.hash==='#selftest')window.eye={sample,startCal,startTest,cam:()=>{usingCam=true},state:()=>({armed,mode,title:source.title(),menu,calib})};
 
