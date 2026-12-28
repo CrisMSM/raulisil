@@ -38,7 +38,7 @@ It is a gift, not a product. **Please do not sell it.** The licence does not ban
 
 ## Why it exists
 
-Raulisil joins the names of two cousins who were very dear to me. They were deaf. In our family we signed together, but people who did not know sign language could not understand them. I grew up aware of what that costs a person, and later worked on web accessibility. This is my way of giving something back. If it helps one person, it was worth making.
+Raulisil joins the names of two cousins who were very dear to me. They were deaf. We talked with gestures they taught us, based on Portuguese Sign Language. People who did not know those gestures could not understand them. I grew up aware of what that costs a person, and later worked on web accessibility. This is my way of giving something back. If it helps one person, it was worth making.
 
 Cris Morgado
 
