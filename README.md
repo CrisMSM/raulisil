@@ -22,6 +22,8 @@ A Raulisil é grátis e de código aberto. Ajuda quem tem dificuldade em falar o
 
 Quem não souber usar o GitHub pode [escrever aqui o que soa mal](https://github.com/CrisMSM/raulisil/issues), em português. Uma versão em português do Brasil também é muito bem-vinda.
 
+**Queres falar comigo em privado?** Usa o [formulário da Raulisil](https://crismorgado.com/raulisil?lang=pt#contact).
+
 > **Isto não é um dispositivo médico.** Não foi testado com doentes. Nunca dependas dele numa emergência nem como única forma de pedir ajuda.
 
 ## In English
@@ -38,6 +40,8 @@ This project is called Raulisil and holds both apps. Both work with no AI. On it
 **[Try Raulisil](https://crismsm.github.io/raulisil/)**, the full app, or **[try Raulisil Eyes](https://crismsm.github.io/raulisil/eyes.html)**, eyes only.
 
 New here? Read **[how to use both apps](https://crismsm.github.io/raulisil/guide.html)**.
+
+Want to write privately? Use the **[Raulisil message form](https://crismorgado.com/raulisil?lang=en#contact)**.
 
 ## What it is for
 
