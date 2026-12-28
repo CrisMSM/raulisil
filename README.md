@@ -94,6 +94,6 @@ Everything here is free and always will be, whether or not anyone donates. Donat
 
 GNU Affero General Public License v3.0 only, see [LICENSE](LICENSE). In plain words: anyone may use, change and share this, but anyone who passes on a changed version, or runs one as an online service, must share their source code under the same licence. Improvements stay free for everyone.
 
-The name Raulisil belongs to this project. Please give a changed version a different name.
+You are welcome to use the name Raulisil for your own version, or choose another. If you change it, please say that it is a changed version, so people know which one they are using.
 
 Eye tracking uses Google MediaPipe under Apache 2.0, see [NOTICE](NOTICE).
