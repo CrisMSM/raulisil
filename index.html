@@ -19,6 +19,7 @@ h1{font-size:clamp(30px,5vw,44px);line-height:1.05;font-weight:500;margin:0 0 8p
 h2{font-size:22px;line-height:1.2;font-weight:700;margin:0 0 12px}
 p{margin:0 0 12px;max-width:68ch}.dim{color:var(--dim);font-size:17px}
 button,input,textarea,select{font:inherit;color:inherit}
+#aiWho{width:100%;min-height:58px;padding:10px 14px;border:2px solid var(--ink);border-radius:4px;background:var(--bg)}#aiGet a{color:inherit}
 button{min-height:48px;padding:10px 18px;border:2px solid var(--ink);background:var(--bg);border-radius:4px;cursor:pointer;font-weight:500}
 button.go{background:var(--ink);color:var(--bg)}
 button:disabled{opacity:.45;cursor:default}
@@ -75,6 +76,7 @@ summary{cursor:pointer;font-weight:700;min-height:56px;padding-block:10px}
 <p class="dim" style="margin:12px 0 0">This is a prototype. Never rely on it in an emergency: call your emergency number, such as 999 or 112.</p>
 <p class="dim" style="margin:12px 0 0">Named with love after two dear cousins, who were deaf and taught me early that everyone deserves to be understood.</p>
 <p id="msg" role="status" style="margin:12px 0 0"></p>
+<button id="aiAdd" hidden style="margin-top:12px;width:100%">Add your own AI key</button>
 </section>
 
 <section id="s2"><h2>Which did you mean?</h2>
@@ -106,13 +108,15 @@ summary{cursor:pointer;font-weight:700;min-height:56px;padding-block:10px}
 <h2>If you cannot see the screen well</h2><button id="audB" class="wide" aria-pressed="false" style="width:100%">Read choices aloud: off</button><p class="dim" style="margin:10px 0 24px">With one switch, it says each row and then each word before you choose. When you tap a sentence, the first tap reads it to you and the second tap says it to the other person. Short sounds mark chosen, removed and problems. With both one switch and reading aloud on, <b>the whole screen becomes the button</b>: tap anywhere to choose, hold for 2 seconds to go back, hold for 6 seconds to turn it off. You can also tap “Turn this off” twice, at the bottom right. People near you can hear the prompts, so use one earphone if you can. If your phone already reads the screen to you, such as VoiceOver, leave this off.</p>
 <button id="autoB" aria-pressed="false" style="width:100%">Always open in one switch mode: off</button><p class="dim" style="margin:10px 0 24px">Leave this off unless the person uses one switch every day. When it is off, the app always opens in a normal mode, with reading aloud off.</p>
 <button id="asNew" style="width:100%;margin-bottom:24px">Show the first screen, as a new person sees it</button>
-<details id="aiBox"><summary>Smarter guesses: connect an AI (optional)</summary>
-<p class="dim">Without an AI it makes sentences from everyday English words, and speaks anything else as you typed it. Connect one for fuller sentences, next words and other languages. It also adds Ask or do something, for questions, messages and lists. It works with services that use the common "chat completions" format, or with a model running on your own computer.</p>
-<label for="aiUrl">Web address</label><input id="aiUrl" autocomplete="off" placeholder="http://localhost:11434/v1">
-<label for="aiModel" style="margin-top:14px">Model name</label><input id="aiModel" autocomplete="off">
-<label for="aiKey" style="margin-top:14px">Key, if it needs one</label><input id="aiKey" type="password" autocomplete="off">
-<p class="dim" style="margin-top:12px">Your words, and anything saved in these settings, are sent to the AI you choose. Its maker may charge you. The key is kept in this browser, so do not enter one on a shared device.</p>
-<div class="grid2"><button id="aiSave">Save and connect</button><button id="aiOff">Disconnect</button></div><p id="aiMsg" role="status"></p></details>
+<details id="aiBox"><summary>Add your own AI key (optional)</summary>
+<p class="dim">Raulisil works without one. With your own AI it understands almost anything you type, suggests your next words, works in other languages, and adds Ask or do something for questions, messages and lists.</p>
+<label for="aiWho">Which AI?</label><select id="aiWho"></select>
+<div id="aiOther" hidden><label for="aiUrl" style="margin-top:14px">Web address</label><input id="aiUrl" autocomplete="off" placeholder="http://localhost:11434/v1"></div>
+<label for="aiKey" style="margin-top:14px">Your key</label><input id="aiKey" type="password" autocomplete="off" spellcheck="false">
+<p class="dim" style="margin-top:8px" id="aiGet"></p>
+<div id="aiPick" hidden><label for="aiModel" style="margin-top:14px">Model</label><input id="aiModel" list="aiList" autocomplete="off" spellcheck="false"><datalist id="aiList"></datalist></div>
+<div class="grid2" style="margin-top:14px"><button id="aiSave" class="go">Connect</button><button id="aiOff">Disconnect</button></div><p id="aiMsg" role="status"></p>
+<p class="dim">A key is not the same as a ChatGPT or Claude subscription. The AI company charges you for what you use, so set a spending limit with them. Your key is kept only in this browser and sent only to the AI you choose. Do not add one on a shared device. Your words and saved notes go to that AI too, but never your video.</p></details>
 <details open><summary>What it remembers and settings</summary>
 <div id="mem"></div>
 <label for="ctx">Anything else it should know</label>
@@ -210,6 +214,7 @@ select{font:inherit;color:inherit;background:var(--bg);border:2px solid var(--in
 <video id="cam" class="off" playsinline muted autoplay></video>
 </template>
 <script src="ai.js"></script>
+<script src="words.js"></script>
 <script src="sentences.js"></script>
 <script>
 {
@@ -221,7 +226,7 @@ const place=()=>{const z=Intl.DateTimeFormat().resolvedOptions().timeZone||'unkn
 let picks=EG,example=true,start=0,taps=0,orig='',secs=0,cur=null,busy=false,sample=null,mode='say',scan=false,timer=0,idx=-1,log=load('fw-log',[]),refused=[],n=0,canSearch=false,facts={},qs=[],qn=0,turns=[],tagT=0,tagCtl=null,tagOff=0,liveT=0,liveCtl=null,tries=0,retryT=0,runCtl=null,mcp=null,asked=false,mem=load('fw-mem',[]),past=load('fw-recent',[]);
 const about=()=>(mem.join('. ')+'. '+$('ctx').value).slice(0,3000);
 $('ctx').value=load('fw-ctx','');$('ctx').oninput=()=>save('fw-ctx',$('ctx').value);
-const ERR={not_granted:'The AI refused the key. Check it in Settings.',unreachable:'Could not reach the AI. Check your internet and try again.',rate_limited:'Too many requests just now. Wait a minute and try again.',invalid_json:'That guess came back garbled. Please try again.'};
+const ERR={not_granted:'The AI refused the key. Check it in Settings.',unreachable:'Could not reach the AI. Check your internet and try again.',rate_limited:'Too many requests just now. Wait a minute and try again.',invalid_json:'That guess came back garbled. Please try again.',no_credit:'Your AI account has no credit left. Add some with the AI company, or disconnect it in Settings.'};
 // Read aloud: private cues so nobody has to see the screen. They never talk over the sentence meant for other people.
 let aud=load('fw-aud',false)===true,woke=false,cueOn=false,cueEnd=0,cueT=0,cueU=null,talking=false,talkT=0,armed='',actx=null;
 const vSyn=()=>window.speechSynthesis;
@@ -536,6 +541,7 @@ function leave(){if(!$('s3').hidden)$('sayBack').click();else if(!$('s4').hidden
 $('navBack').onclick=()=>{if(inSet())return view(false);if(inSetup()){$('setup').hidden=true;return}leave();scrollTo(0,0)};
 $('navHome').onclick=()=>{if(load('fw-how',''))$('setup').hidden=true;leave();view(false)};
 $('navSet').onclick=()=>view(true);
+$('aiAdd').onclick=()=>{view(true);$('aiBox').open=true;$('aiBox').scrollIntoView({block:'start'});$('aiWho').focus({preventScroll:true})};
 function nav(){$('navBack').disabled=!canBack();for(const [b,on] of[['navHome',!inSet()&&!canBack()],['navSet',inSet()]])on?$(b).setAttribute('aria-current','page'):$(b).removeAttribute('aria-current')}
 new MutationObserver(nav).observe(document.body,{subtree:true,attributes:true,attributeFilter:['hidden']});nav();
 // The 40 request test: guesses use the same code as the page; a second call marks them against meanings fixed in advance.
@@ -646,7 +652,7 @@ async function openEyes(){
  try{const {start}=await import(new URL('app.js?v=6',document.baseURI).href);await start(root,eyes,close)}catch(e){close();say('Eye control could not load. Check your internet and try again.')}}
 (async()=>{
  const c=window.claude;if(!c?.use)return;
- c.use('sample').then(s=>{sample=s;$('modes').hidden=!s;if(!s&&mode==='ask')setMode('say');s?.limits?.().then(l=>canSearch=!!l.webSearch).catch(()=>{});});
+ c.use('sample').then(s=>{sample=s;$('modes').hidden=!s;$('aiAdd').hidden=!!s;if(!s&&mode==='ask')setMode('say');s?.limits?.().then(l=>canSearch=!!l.webSearch).catch(()=>{});});
  c.use('tts').then(t=>{tts=t});
  c.use('db').then(d=>{db=d});
  c.use('mcp').then(m=>{mcp=m;$('send2').hidden=!m});

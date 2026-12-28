@@ -6,3 +6,7 @@ This product includes MediaPipe Tasks Vision 0.10.14 and the Face Landmarker mod
 (vendor/), by The MediaPipe Authors / Google, licensed under the Apache License, Version 2.0 (vendor/LICENSE-APACHE-2.0).
 Files are unmodified. vision_bundle.mjs is renamed vision.js and face_landmarker.task is renamed face.bin.
 https://github.com/google-ai-edge/mediapipe
+
+words.js is made from SUBTLEX US word frequencies (Brysbaert and New, 2009), through the npm package
+subtlex-word-frequencies by Zeke Sikelianos, ISC licence. Some words were removed or given British spellings.
+https://github.com/words/subtlex-word-frequencies

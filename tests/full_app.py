@@ -4,6 +4,9 @@ from playwright.sync_api import sync_playwright
 root = pathlib.Path(__file__).parent.parent
 class H(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
+    def do_GET(self):
+        if self.path != '/v1/models': return super().do_GET()
+        ok = self.headers.get('authorization') == 'Bearer good'; self.send_response(200 if ok else 401); self.end_headers(); self.wfile.write(b'{"data":[{"id":"pretend"}]}' if ok else b'{}')
     def do_POST(self):
         q = json.loads(self.rfile.read(int(self.headers['content-length'])))['messages'][-1]['content']
         if self.headers.get('authorization') != 'Bearer good': self.send_response(401); self.end_headers(); return
@@ -21,7 +24,7 @@ with sync_playwright() as p:
     g.click('#board >> text=drink'); g.click('#board >> text=please'); g.click('#ask')
     assert g.inner_text('.pick strong') == 'Could I have a drink, please?'
     g.click('.pick'); assert g.inner_text('#said') == 'Could I have a drink, please?'; print('no AI: ok')
-    g.click('#navSet'); g.click('#aiBox summary'); g.fill('#aiUrl', base + 'v1'); g.fill('#aiModel', 'pretend'); g.fill('#aiKey', 'bad'); g.click('#aiSave')
+    g.click('#navSet'); g.click('#aiBox summary'); g.select_option('#aiWho', 'other'); g.fill('#aiUrl', base + 'v1'); g.fill('#aiModel', 'pretend'); g.fill('#aiKey', 'bad'); g.click('#aiSave')
     g.wait_for_function("document.querySelector('#aiMsg').textContent.includes('refused')"); print('wrong key refused: ok')
     g.fill('#aiKey', 'good'); g.click('#aiSave'); g.wait_for_function("document.querySelector('#aiMsg').textContent.includes('Connected')")
     g.fill('#words', 'drnk cld'); g.click('#ask'); g.wait_for_function("document.querySelectorAll('.pick').length==3")
