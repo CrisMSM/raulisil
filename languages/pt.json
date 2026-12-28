@@ -95,22 +95,11 @@
   "menu_eyes": "Menu: fecha os olhos {n} segundos"
  },
  "words": {
-  "ajuda": {
-   "next": {
-    "cama": "ir para a cama",
-    "casa de banho": "ir à casa de banho",
-    "cadeira": "sentar-me na cadeira",
-    "porta": "abrir a porta",
-    "telefone": "usar o telefone",
-    "luz": "acender a luz",
-    "casaco": "vestir o casaco",
-    "comida": "comer",
-    "roupa": "vestir-me"
-   },
+  "ajuda-me": {
    "say": [
-    "Podes ajudar-me a {p}, por favor?",
-    "Preciso de ajuda para {p} agora.",
-    "Mais logo preciso de ajuda para {p}."
+    "Ajuda-me, por favor.",
+    "Fica comigo, por favor.",
+    "Chama alguém, por favor."
    ]
   },
   "beber": {
@@ -147,6 +136,38 @@
     "Tenho dores {p}.",
     "Tenho dores {p}. Chama o médico, por favor.",
     "Já não me dói tanto {p}."
+   ]
+  },
+  "ajuda para": {
+   "next": {
+    "cama": "ir para a cama",
+    "casa de banho": "ir à casa de banho",
+    "cadeira": "sentar-me na cadeira",
+    "porta": "abrir a porta",
+    "telefone": "usar o telefone",
+    "luz": "acender a luz",
+    "casaco": "vestir o casaco",
+    "comida": "comer",
+    "roupa": "vestir-me"
+   },
+   "say": [
+    "Podes ajudar-me a {p}, por favor?",
+    "Preciso de ajuda para {p} agora.",
+    "Mais logo preciso de ajuda para {p}."
+   ]
+  },
+  "dormir": {
+   "say": [
+    "Quero dormir agora, por favor.",
+    "Preciso de descansar um bocado.",
+    "Apaga a luz, por favor. Quero dormir."
+   ]
+  },
+  "agora não": {
+   "say": [
+    "Agora não quero falar.",
+    "Volta mais tarde, por favor.",
+    "Quero estar um bocado em sossego, por favor."
    ]
   },
   "sim": {

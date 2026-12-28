@@ -218,11 +218,11 @@ select{font:inherit;color:inherit;background:var(--bg);border:2px solid var(--in
 </template>
 <script src="ai.js"></script>
 <script src="words.js?v=2"></script>
-<script src="sentences.js?v=4"></script>
+<script src="sentences.js?v=5"></script>
 <script>
 {
 const $=i=>document.getElementById(i),load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
-const BOARD='reply ask tell book cancel remind yes no please Mum doctor carer friend today tomorrow Tuesday morning call visit food drink tired pain help home thanks'.split(' ');
+const BOARD='reply ask tell book cancel remind yes no please Mum doctor carer friend today tomorrow Tuesday morning call visit food drink tired sleep pain help stay not now home thanks'.split(' ');
 const EGS=['Could I have a cold drink, please?','I’d like something cold to drink, please.','Is there anything cold to drink?'].map(t=>({title:t,prompt:t}));
 const EG=[{title:'Accept Sam’s Tuesday meeting',prompt:'Write a short, friendly reply to Sam saying yes, Tuesday works for me. Ask Sam to confirm the time and place. Keep it under 60 words.'},{title:'Say yes, but check the time',prompt:'Write a reply to Sam agreeing to Tuesday in principle, and offer a choice of morning or afternoon. Keep it polite and brief.'},{title:'Approve Sam’s request for Tuesday',prompt:'Write a reply to Sam approving the request and confirming it should be ready by Tuesday. Keep it clear and professional.'}];
 const place=()=>{const z=Intl.DateTimeFormat().resolvedOptions().timeZone||'unknown',v=$('place').value.trim();return v?`they chose ${JSON.stringify(v.slice(0,60))}`:`not stated; their device time zone is ${JSON.stringify(z)}, so work out the country from that`};

@@ -95,22 +95,11 @@
   "menu_eyes": "Menu: close your eyes for {n} seconds"
  },
  "words": {
-  "help": {
-   "next": {
-    "bed": "get into bed",
-    "bathroom": "get to the bathroom",
-    "chair": "get into my chair",
-    "door": "open the door",
-    "phone": "use the phone",
-    "light": "turn on the light",
-    "coat": "put my coat on",
-    "food": "eat",
-    "clothes": "get dressed"
-   },
+  "help me": {
    "say": [
-    "Can you help me {p}, please?",
-    "I need help to {p} now.",
-    "I will need help to {p} later."
+    "Please help me.",
+    "Please stay with me.",
+    "Please get someone for me."
    ]
   },
   "drink": {
@@ -147,6 +136,38 @@
     "My {p} hurts.",
     "My {p} hurts. Please call the doctor.",
     "My {p} feels better now."
+   ]
+  },
+  "help with": {
+   "next": {
+    "bed": "get into bed",
+    "bathroom": "get to the bathroom",
+    "chair": "get into my chair",
+    "door": "open the door",
+    "phone": "use the phone",
+    "light": "turn on the light",
+    "coat": "put my coat on",
+    "food": "eat",
+    "clothes": "get dressed"
+   },
+   "say": [
+    "Can you help me {p}, please?",
+    "I need help to {p} now.",
+    "I will need help to {p} later."
+   ]
+  },
+  "sleep": {
+   "say": [
+    "I want to sleep now, please.",
+    "I need to rest for a while.",
+    "Please turn off the light. I want to sleep."
+   ]
+  },
+  "not now": {
+   "say": [
+    "I do not want to talk right now.",
+    "Please come back later.",
+    "I would like some quiet time, please."
    ]
   },
   "yes": {

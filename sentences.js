@@ -74,6 +74,11 @@ window.sentences=text=>{
  const asks=has(lw,'please')||has(lw,'want')||has(lw,'need');
  const START=/^(i|you|he|she|we|they|it|my|can|could|would|will|is|are|do|does|did|where|when|what|who|why|how|the|please)$/,ASKS=/^(can|could|would|will|is|are|do|does|did|where|when|what|who|why|how)$/;
  if(lw.length>3&&START.test(lw[0])){const s=w.join(' ');say(end(s,ASKS.test(lw[0])))}
+ else if(is(['sleep','sleepy','go','now','rest'])&&pick(['sleep','sleepy']))say('I want to sleep'+at+', please.','I need to rest'+at+'.','Please let me sleep.');
+ else if(pick(['talk','speak','communicate','company'])&&(pick(['not','no'])||/\b(don't|dont|do not)\b/.test(all.join(' ')))&&is(['talk','speak','communicate','company','not','no',"don't",'dont','do','right','you','anyone']))say('I do not want to talk'+(at||' right now')+'.','Please come back later.','I would like some quiet time, please.');
+ else if(is(['not','no','now'])&&has(lw,'now')&&pick(['not','no']))say('Not now, thank you.','I do not want to talk right now.','Please come back later.');
+ else if(is(['alone','leave']))say('Please leave me alone for a while.','I would like some quiet time, please.','Please come back later.');
+ else if(is(['stay','with','here'])&&has(rest,'stay'))say('Please stay with me.','Can you stay with me, please?','I do not want to be alone.');
  else if(is(['yes']))say('Yes, please.','Yes.','Yes, that is right.');
  else if(is(['no','not']))say(lw.includes('thanks')||lw.includes('thank')?'No, thank you.':'No.','No, thank you.','No, that is not right.');
  else if(is(['hello','hi']))say('Hello.','Hello, how are you?','Hello, it is good to see you.');
