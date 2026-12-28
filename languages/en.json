@@ -4,7 +4,7 @@
  "direction": "ltr",
  "text": {
   "language": "Language",
-  "title": "Raulisil",
+  "title": "Morgado",
   "intro_1": "Say things using only your eyes. Look left, up or right to choose. Close your eyes for more words and the menu, and keep them closed until it speaks or the screen flashes. Look back to the middle between choices.",
   "intro_2": "On a phone, prop it up at eye level and look past the edge of the screen. It speaks and flashes when it has chosen. Keep your head still, with light on your face.",
   "intro_3": "After you press Start and allow the camera, everything works with your eyes only.",
@@ -82,7 +82,7 @@
   "say_words": "Words",
   "say_more": "More words",
   "say_next": "Next",
-  "story": "Named with love after two dear cousins, who were deaf and taught me early that everyone deserves to be understood."
+  "story": "Morgado is part of Raulisil, a project named with love after two dear cousins, who were deaf and taught me early that everyone deserves to be understood."
  },
  "words": {
   "help": {

@@ -4,7 +4,7 @@
  "direction": "ltr",
  "text": {
   "language": "Língua",
-  "title": "Raulisil",
+  "title": "Morgado",
   "intro_1": "Fala usando só os olhos. Olha para a esquerda, para cima ou para a direita para escolher. Fecha os olhos para veres mais palavras e o menu, e só os abras quando ouvires a voz ou o ecrã piscar. Volta a olhar para o meio entre escolhas.",
   "intro_2": "No telemóvel, põe-no à altura dos olhos e olha para lá da margem do ecrã. Ele fala e pisca quando a escolha está feita. Mantém a cabeça quieta e a cara com luz.",
   "intro_3": "Depois de carregares em Começar e de deixares usar a câmara, tudo funciona só com os olhos.",
@@ -82,7 +82,7 @@
   "say_words": "Palavras",
   "say_more": "Mais palavras",
   "say_next": "Próxima",
-  "story": "O nome é uma homenagem, com carinho, a dois primos muito queridos, que eram surdos e me ensinaram cedo que todos merecem ser compreendidos."
+  "story": "O Morgado faz parte do projeto Raulisil. O nome do projeto é uma homenagem, com carinho, a dois primos muito queridos, que eram surdos e me ensinaram cedo que todos merecem ser compreendidos."
  },
  "words": {
   "ajuda": {
