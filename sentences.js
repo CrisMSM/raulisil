@@ -38,7 +38,7 @@ const ODD=/^(?!(bl|br|ch|cl|cr|dr|fl|fr|gl|gn|gr|kn|ph|pl|pr|ps|qu|rh|sc|sh|sk|s
 const has=(a,x)=>a.includes(x),cap=s=>s?s[0].toUpperCase()+s.slice(1):s,end=(s,q)=>/[.!?]$/.test(s)?s:s+(q?'?':'.');
 const names=s=>s.replace(/\bi\b/g,'I').replace(/\b(mum|dad|monday|tuesday|wednesday|thursday|friday|saturday|sunday|tv)\b/g,(m,x)=>x==='tv'?'TV':cap(x));
 // Only words typed with no vowels are written out, because any vowel typed is deliberate.
-function full(t){if(SHORT[t])return[SHORT[t]];if(KNOWN.has(t)||REAL.has(t)||!/^[a-z]{2,}$/.test(t))return[t];
+function full(t){if(t==='trid'||t==='tierd')return['tired'];if(SHORT[t])return[SHORT[t]];if(KNOWN.has(t)||REAL.has(t)||!/^[a-z]{2,}$/.test(t))return[t];
  if(!/[aeiou]/.test(t.slice(1))){const k=MAP[t]||MORE[t]||[],a=[...new Set([...k,...(k.length&&t.length<3?[]:BARE[t]||[])])];if(a.length)return a.slice(0,3);
   const one=t.slice(0,-1),b=t.length>2&&t.endsWith('s')&&(MAP[one]||MORE[one]||BARE[one]);if(b)return b.slice(0,2).map(x=>x+'s');if(RARE[t])return RARE[t].slice(0,3);
   // One consonant slipped as well, such as "hgry" for hungry. Care words first, and the words as typed are always offered too.
@@ -46,7 +46,11 @@ function full(t){if(SHORT[t])return[SHORT[t]];if(KNOWN.has(t)||REAL.has(t)||!/^[
   return[t]}
  if(t.length<3)return[t];
  const a=[...(MAP[bones(t)]||[]),...(MAP[tight(t)]||[])].filter(x=>inside(t,x)),m=(MORE[bones(t)]||[]).filter(x=>inside(t,x)),b=t.length>3?[...ALL,...COMMON].filter(x=>x.length>3&&x[0]===t[0]&&near(t,x)):[];
- const c=[...new Set([...a,...(a.length?[]:m),...b])].slice(0,3);return c.length?ODD.test(t)?c:[c[0],t]:[t]}
+ const c=[...new Set([...a,...(a.length?[]:m),...b])].slice(0,3);if(c.length)return ODD.test(t)?c:[c[0],t];
+ // Two slips in one word: the first letters swapped ("ahve"), or a vowel left out and two letters swapped ("thrsity"). The word as typed is offered too.
+ const first=t[1]+t[0]+t.slice(2);if(t.length>3&&KNOWN.has(first))return[first,t];
+ const z=bones(t),slip=(x,y)=>x.length===y.length&&x!==y&&[...x].some((_,i)=>x.slice(0,i)+(x[i+1]??'')+x[i]+x.slice(i+2)===y),g=z.length>2&&t.length>4?[...ALL,...COMMON].filter(w=>w.length>4&&w[0]===t[0]&&w.at(-1)===t.at(-1)&&(slip(z,bones(w))||z===bones(w)&&ODD.test(t))):[];
+ return g.length?[g[0],t]:[t]}
 // Single letters and short forms that mean different things depending on the words around them. p is the word before, n the word after.
 const AROUND={s:()=>'is',m:p=>p==='i'?'am':'me',f:(p,n,i)=>i?'of':'if',p:()=>'up',v:()=>'very',y:p=>/^(cn|can|cld|could|wll|will|r|are|d|do)$/.test(p)?'you':'why',d:(p,n)=>/^(u|you)$/.test(n)?'do':'d',
  t:(p,n)=>!n&&/^(s|is)$/.test(p)?'it':'to',n:(p,n)=>/^(hr|hour|rng|orange|ambulance)$/.test(n)?'an':'and',hm:p=>/^(m|im|am|g|go|gng|going|at|b|be|cm|come|me|gt|get|tk|take)$/.test(p)?'home':'him',

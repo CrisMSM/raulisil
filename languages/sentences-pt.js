@@ -11,7 +11,7 @@ const FOOD=G('água:f chá:m café:m leite:m sumo:m sopa:f pão:m fruta:f arroz:
  BODY=G('cabeça:f costas:fp braço:m braços:mp perna:f pernas:fp barriga:f estômago:m peito:m pescoço:m pé:m pés:mp mão:f mãos:fp dente:m dentes:mp garganta:f joelho:m joelhos:mp ombro:m ouvido:m ouvidos:mp olho:m olhos:mp anca:f dedo:m boca:f'),
  HOME=G('luz:f televisão:f rádio:m aquecimento:m ventoinha:f ar_condicionado:m candeeiro:m'),DOORS=G('janela:f porta:f cortinas:fp estores:mp persianas:fp gaveta:f'),
  PLACE=G('casa_de_banho:f cama:f hospital:m jardim:m cozinha:f sala:f quarto:m rua:f loja:f farmácia:f supermercado:m café:m igreja:f missa:f praia:f parque:m banco:m centro_de_saúde:m casa:f'),
- WHO=G('mãe:f pai:m médico:m médica:f enfermeira:f enfermeiro:m cuidador:m cuidadora:f amigo:m amiga:f marido:m mulher:f filho:m filha:f irmão:m irmã:f avó:f avô:m neto:m neta:f vizinho:m vizinha:f terapeuta:m padre:m primo:m prima:f tio:m tia:f'),
+ WHO=G('mãe:f pai:m médico:m médica:f enfermeira:f enfermeiro:m cuidador:m cuidadora:f amigo:m amiga:f marido:m mulher:f filho:m filha:f irmão:m irmã:f avó:f avô:m neto:m neta:f vizinho:m vizinha:f terapeuta:m padre:m primo:m prima:f tio:m tia:f família:f'),
  PRO=L('médico médica enfermeira enfermeiro padre terapeuta'),
  HAVE=L('fome sede frio calor sono medo pressa vergonha saudades tosse febre'),
  AM=L('cansado cansada triste feliz contente doente tonto tonta preocupado preocupada sozinho sozinha perdido perdida pronto pronta zangado zangada nervoso nervosa bem mal melhor pior aborrecido aborrecida confuso confusa enjoado enjoada desconfortável'),
@@ -22,7 +22,7 @@ const FOOD=G('água:f chá:m café:m leite:m sumo:m sopa:f pão:m fruta:f arroz:
 const CORE=[...new Set([FOOD,THING,MEAL,BODY,HOME,DOORS,WHO,PLACE].flatMap(o=>Object.keys(o)).concat(HAVE,AM,ADJ,WHEN,WANT,REST).filter(w=>!w.includes(' ')))].concat(['banho','condicionado','ar','centro','saúde']);
 const SHORT={pf:'por favor',pff:'por favor',sff:'por favor',pfv:'por favor',obg:'obrigado',obgd:'obrigado',brgd:'obrigado',obrigad:'obrigado',n:'não',nao:'não',s:'sim',sm:'sim',q:'que',qr:'quero',qro:'quero',qria:'queria',k:'que',hj:'hoje',amnh:'amanhã',amnha:'amanhã',manh:'amanhã',agr:'agora',dps:'depois',mt:'muito',mto:'muito',mta:'muita',tb:'também',tbm:'também',cmg:'comigo',ctg:'contigo',tou:'estou',tás:'estás',ta:'está',pq:'porque',qd:'quando',qnd:'quando',td:'tudo',wc:'casa de banho',csbnh:'casa de banho',csb:'casa de banho',dr:'dor',drs:'dores',med:'médico',enf:'enfermeira',tv:'televisão',tlm:'telemóvel',tlf:'telefone',m:'me',d:'de',c:'com',p:'para',e:'e',o:'o',a:'a',vc:'tu',bjs:'beijinhos',bj:'beijinho',cs:'casa',prcs:'preciso',pr:'para',aq:'aqui',pai:'pai',mae:'mãe'};
 // Short words that are left alone
-const LITTLE=L('de da do das dos em no na nos nas um uma uns umas à às ao aos com por para se sem mas ou o a os as e é eu tu me te');
+const LITTLE=L('de da do das dos em no na nos nas um uma uns umas à às ao aos com por para se sem mas ou o a os as e é eu tu me te ti mim si');
 const bones=w=>{const b=bare(w).replace(/-/g,'');return b[0]+b.slice(1).replace(/[aeiou]/g,'')},tight=s=>s.replace(/(.)\1+/g,'$1');
 const EXACT={};for(const w of CORE)(EXACT[bare(w)]??=w);Object.assign(EXACT,{e:'e',esta:'está',para:'para',la:'lá',so:'só',ca:'cá',por:'por',favor:'favor'});
 const inside=(a,b)=>{let i=0;for(const c of b)if(c===a[i])i++;return i===a.length};
@@ -36,6 +36,10 @@ function full(raw){
  // One letter wrong, missing or swapped. The word as typed is offered too.
  if(b.length>3){const g=CORE.filter(w=>w.length>3&&bare(w)[0]===b[0]&&near(b,bare(w)));if(g.length)return[g[0],raw]}
  if(b.length>2&&!/[aeiou]/.test(b)){const g=CORE.filter(w=>w.length>3&&bare(w)[0]===b[0]&&tight(bones(w)).length===b.length+1&&near(b,tight(bones(w))));if(g.length)return[g[0],raw]}
+ // Vowels in the wrong place, such as "qreo" for "quero"
+ if(b.length>3){const g=CORE.filter(w=>bare(w)[0]===b[0]&&tight(bones(w))===k&&bare(w).at(-1)===b.at(-1)&&[...b].every(c=>bare(w).includes(c)));if(g.length)return[g[0],raw]}
+ // A vowel left out and two letters swapped as well, such as "thno" for "tenho"
+ if(b.length>2){const swap=(x,y)=>x.length===y.length&&x!==y&&[...x].some((_,i)=>x.slice(0,i)+(x[i+1]??'')+x[i]+x.slice(i+2)===y),z=bones(b),ends=/[aeiou]$/.test(b)?b.at(-1):'',g=z.length>2?CORE.filter(w=>w.length>3&&bare(w)[0]===b[0]&&swap(z,bones(w))&&(!ends||bare(w).endsWith(ends))):[];if(g.length)return[g[0],raw]}
  return[raw]}
 const art=g=>({m:'o',f:'a',mp:'os',fp:'as'})[g],to=g=>({m:'ao',f:'à',mp:'aos',fp:'às'})[g],inn=g=>({m:'no',f:'na',mp:'nos',fp:'nas'})[g],of=g=>({m:'do',f:'da',mp:'dos',fp:'das'})[g],one=g=>({m:'um',f:'uma',mp:'uns',fp:'umas'})[g];
 window.sentencesPT=text=>{
