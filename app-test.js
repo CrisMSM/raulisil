@@ -31,7 +31,7 @@ let audio;
 function wake(){try{audio??=new (window.AudioContext||webkitAudioContext)();audio.resume();speechSynthesis.speak(new SpeechSynthesisUtterance(''))}catch{}}
 function beep(f=660){try{const o=audio.createOscillator(),g=audio.createGain();o.frequency.value=f;g.gain.setValueAtTime(.15,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.18);o.connect(g).connect(audio.destination);o.start();o.stop(audio.currentTime+.2)}catch{}}
 /* Built in words. Any other source must offer the same functions. */
-let picked=[],spoken='',asks=0,nos=0,fix=null;
+let picked=[],spoken='',asks=0,nos=0,fix=null,frames=[],told=0;
 source??={
  options(){
   if(!picked.length)return Object.keys(WORDS).map(this.word);
@@ -105,14 +105,21 @@ function choose(dir){
    A whole sentence is only shown at first, so a wrong one is never said aloud. */
 const sentence=c=>c.quiet||/[.!?]$/.test(c.label);
 function ask(c,dir){
- pend={c,dir,t:0,shut:0,n:0,open:0,sure:false};setTiles('',t('blink_yes'),'',t('blink_no'));$('said').textContent=c.label;$('hint').textContent=t('is_right')+' '+t('blink_ask');
+ pend={c,dir,look:smooth&&{x:smooth.x,y:smooth.y},t:0,shut:0,n:0,open:0,sure:false};setTiles('',t('blink_yes'),'',t('blink_no'));$('said').textContent=c.label;$('hint').textContent=t('is_right')+' '+t('blink_ask');
  beep();flash();speak((sentence(c)?'':c.label+'. ')+t('is_right')+(asks++<4?' '+t('blink_ask'):''));
 }
 function answer(yes,open){
- const {c,dir}=pend;pend=null;
+ const {c,dir,look}=pend;pend=null;
+ if(yes&&look&&calib?.[dir]&&dir!=='down')aim(look,dir);
  if(!yes){if(dir!=='down'){refused.push(dir);clearTimeout(forgive);forgive=setTimeout(()=>refused=[],10000)}jumped=true;settle('down');beep(300);if(++nos>1)return refocus(open);speak(t('choose_again')+(open?'':' '+t('say_open')));return paint()}
  nos=0;
  refused=[];page=0;settle(dir);if(!c.quiet&&sentence(c))tell(c.label);c.run();paint();
+}
+/* A confirmed choice shows where this look really lands now. The part of it that is off to one side is drift, so follow half of it. */
+function aim(look,dir){
+ const m=calib.mid,ux=calib[dir].x-m.x,uy=calib[dir].y-m.y,l=Math.hypot(ux,uy)||1e-6,dx=look.x-m.x,dy=look.y-m.y,a=(dx*ux+dy*uy)/l,cut=v=>Math.max(-.6*l,Math.min(.6*l,v))*.6,by={x:cut(dx-a*ux/l),y:cut(dy-a*uy/l)};
+ for(const k of ['x','y'])for(const p of ['mid','left','right','up'])calib[p][k]+=by[k];
+ calib.home={...calib.mid};calib.old=null;
 }
 /* Two wrong choices in a row: the head or the phone has moved. One short look at the middle puts every direction right again. */
 function refocus(open){nos=0;refused=[];fix={t:0,got:[]};setTiles('','','','');$('said').textContent=t('look_dot');$('hint').textContent='';$('grid').classList.add('mid');speak((open?'':t('say_open')+' ')+t('dot_mid'))}
@@ -195,17 +202,24 @@ function endTest(){
 }
 
 /* Camera reading: x is right minus left, y is up minus down */
-function read(b){
+/* Many people turn the head a little as well as the eyes. Where someone looks is both together, so both are added.
+   This also cancels small head movements: when the head turns but the eyes stay on the same spot, the sum stays the same.
+   The nose moves sideways and up between the eyes when the head turns. p holds the points of the face. */
+function headTurn(p,W,H){
+ const a=p[33],c=p[263],n=p[1],w=Math.hypot((c.x-a.x)*W,(c.y-a.y)*H)||1;
+ return{x:2.5*((a.x+c.x)/2-n.x)*W/w,y:1.8*((a.y+c.y)/2-n.y)*H/w};
+}
+function read(b,h){
  const g=n=>b[n]||0;
- return{x:(g('eyeLookInLeft')+g('eyeLookOutRight')-g('eyeLookOutLeft')-g('eyeLookInRight'))/2,
-  y:(g('eyeLookUpLeft')+g('eyeLookUpRight')-g('eyeLookDownLeft')-g('eyeLookDownRight'))/2,
+ return{x:(h?.x||0)+(g('eyeLookInLeft')+g('eyeLookOutRight')-g('eyeLookOutLeft')-g('eyeLookInRight'))/2,
+  y:(h?.y||0)+(g('eyeLookUpLeft')+g('eyeLookUpRight')-g('eyeLookDownLeft')-g('eyeLookDownRight'))/2,
   blink:Math.min(g('eyeBlinkLeft'),g('eyeBlinkRight'))};
 }
 function classify(s,c){
  if(s.blink>c.blinkMax)return'blink';
  /* Eyes move much less up than sideways, so each look is measured against how far this person's eyes went in the setup.
     The closest direction wins. If two are about as close, it waits instead of guessing. */
- const H=(Math.abs(c.left.x-c.mid.x)+Math.abs(c.right.x-c.mid.x))/2||.1,V=Math.abs(c.up.y-c.mid.y)||.06,dx=(s.x-c.mid.x)/H,dy=(s.y-c.mid.y)/V,len=Math.hypot(dx,dy)||1e-6,v={},near={};
+ const H=(Math.abs(c.left.x-c.mid.x)+Math.abs(c.right.x-c.mid.x))/2||.1,V=Math.max(Math.abs(c.up.y-c.mid.y)||.06,Math.min(.8*H,.09)),dx=(s.x-c.mid.x)/H,dy=(s.y-c.mid.y)/V,len=Math.hypot(dx,dy)||1e-6,v={},near={};
  for(const k of ['left','right','up']){const a=(c[k].x-c.mid.x)/H,b=(c[k].y-c.mid.y)/V,l=Math.hypot(a,b)||1e-6;v[k]=(dx*a+dy*b)/(l*l);near[k]=(dx*a+dy*b)/(l*len)}
  const order=['left','right','up'].sort((a,b)=>near[b]-near[a]),top=order[0];
  /* A box the person has just said no to needs a much clearer look */
@@ -232,8 +246,8 @@ function recentre(){
  for(const k of ['x','y']){const by=med(k)-calib.mid[k];for(const p of ['mid','left','right','up'])calib[p][k]+=by}
  calib.home={...calib.mid};
 }
-function sample(b){
- const r=read(b);lastSample=performance.now();
+function sample(b,h){
+ const r=read(b,h);frames.push(performance.now());while(frames[0]<performance.now()-1000)frames.shift();lastSample=performance.now();
  if(cal){if(cal.t>1.4)cal.got.push({...r,at:cal.t});return}
  if(fix)fix.got.push({...r,at:fix.t});
  smooth=smooth?{x:smooth.x+.4*(r.x-smooth.x),y:smooth.y+.4*(r.y-smooth.y),blink:r.blink}:r;
@@ -244,10 +258,10 @@ function startCal(){pend=fix=null;nos=0;clearTimeout(retry);cal={i:0,t:0,got:[],
 function calPaint(again){
  setTiles('','','','');const k=ORDER[cal.i];
  for(const d of DIRS)$(d).classList.toggle('target',d===k);
- if(k!=='mid')$(k).querySelector('span').textContent=k==='down'?t('close_until_open'):t('look_dot');
+ if(k!=='mid')$(k).querySelector('span').textContent=k==='down'?t('close_until_open'):again?t('edge_'+k):t('look_dot');
  $('grid').classList.toggle('mid',k==='mid');
- speak(t(k==='down'?'say_down':'dot_'+k));
- $('said').textContent=k==='mid'?t('look_dot'):'';$('hint').textContent=(again?t('missed')+' ':'')+t('setting_up',{a:cal.i+1,b:5});
+ speak(k==='down'?t('say_down'):again&&k!=='mid'?t('edge_'+k)+'. '+t('turn_head'):t('dot_'+k));
+ $('said').textContent=k==='mid'?t('look_dot'):'';$('hint').textContent=(again?t('missed')+' '+(k==='mid'?'':t('turn_head')+' '):'')+t('setting_up',{a:cal.i+1,b:5});
 }
 /* The setup waits until it has clearly seen each look. If it misses one, the middle may have been read wrongly, so it takes
    the middle again, then accepts smaller looks. If left or right still cannot be seen, it is worked out from the other one,
@@ -270,10 +284,10 @@ function calTick(dt){
  }
  cal.out[k]={x:med(s=>s.x),y:med(s=>s.y),blink:med(s=>s.blink)};
  cal.t=0;cal.got=[];beep(880);
- if(k==='mid'&&cal.back){cal.i=cal.back;cal.back=0;return calPaint()}
+ if(k==='mid'&&cal.back){cal.i=cal.back;cal.back=0;return calPaint(true)}
  cal.i++;cal.tries=0;
  if(cal.i<5)return calPaint();
- const c=cal.out;for(const g of cal.guess){const o=c[g==='left'?'right':'left'];c[g]={x:2*c.mid.x-o.x,y:c.mid.y,blink:c.mid.blink}}
+ const c=cal.out;c.guess=cal.guess;for(const g of cal.guess){const o=c[g==='left'?'right':'left'];c[g]={x:2*c.mid.x-o.x,y:c.mid.y,blink:c.mid.blink}}
  cal=null;
  const open=Math.max(c.mid.blink,c.left.blink,c.right.blink,c.up.blink);
  if(c.down.blink-open<.12)return fail(t('fail_closed'));
@@ -302,8 +316,8 @@ async function startCam(){
    (function watch(){
     if(closed())return;const v=$('cam');
     if(v.readyState>=2&&v.currentTime!==vt){vt=v.currentTime;
-     const f=lm.detectForVideo(v,performance.now()).faceBlendshapes?.[0];
-     if(f)sample(Object.fromEntries(f.categories.map(c=>[c.categoryName,c.score])));}
+     const res=lm.detectForVideo(v,performance.now()),f=res.faceBlendshapes?.[0],pts=res.faceLandmarks?.[0];
+     if(f)sample(Object.fromEntries(f.categories.map(c=>[c.categoryName,c.score])),pts&&headTurn(pts,v.videoWidth,v.videoHeight));}
     requestAnimationFrame(watch);
    })();
   }
@@ -319,6 +333,8 @@ let polled=0,ended=false,jumped=false;
 (function tick(){
  if(ended)return;
  const now=performance.now(),dt=Math.min(.1,(now-last)/1000);last=now;
+ /* Test version only: what the camera sees, for a screenshot */
+ if($('nums')&&now-told>300){told=now;const n=x=>x===undefined?'?':x.toFixed(2),c=cal?.out||calib||{},m=c.mid;$('nums').textContent=usingCam?`now ${n(smooth?.x)} ${n(smooth?.y)} | left ${m&&c.left?n(m.x-c.left.x):'?'} right ${m&&c.right?n(c.right.x-m.x):'?'} up ${m&&c.up?n(c.up.y-m.y):'?'} shut ${m&&c.down?n(c.down.blink-m.blink):'?'}${(cal?.guess||calib?.guess||[]).length?' guessed '+(cal?.guess||calib.guess):''} | ${frames.length}/s`:''}
  if(cal)calTick(dt);
  if(mode==='test')testTick(dt);
  if(['words','test','result','paused'].includes(mode)){
