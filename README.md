@@ -68,7 +68,7 @@ It is a gift, not a product. **Please do not sell it.** The licence does not ban
 
 **Looking for new maintainers.** If you would like to look after Raulisil, open an [issue](https://github.com/CrisMSM/raulisil/issues) titled "I would like to help run this" and say a little about yourself.
 
-So far one person has tried it, with some missed left and right looks. The Portuguese has not been checked by a native speaker. We need testers, translators and people who use communication aids every day.
+So far three people have tried earlier versions. It missed or mixed up looks for two of them, and the dots, blinks and head turns were added because of that. We do not yet know how well this version works for them. The Portuguese has not been checked by a native speaker. We need testers, translators and people who use communication aids every day.
 
 > **This is not a medical device.** It has not been clinically tested or approved for use in hospitals or care homes. Never rely on it in an emergency or as the only way to call for help. Read [SAFETY.md](SAFETY.md) before trying it with anyone else.
 
@@ -84,10 +84,10 @@ Neither app translates or replaces sign language. Eye control never relies on so
 
 | Do this | What happens |
 |---|---|
-| Look left, up or right and hold | Chooses that word or sentence |
+| Look at the dot on the left, top or right card until it fills | Chooses that word or sentence. Turning your head a little counts too |
 | Close your eyes until it speaks or flashes | More words, then the menu, then settings |
 | Close your eyes for 3 seconds | Goes straight to the menu. Settings and Pause are there too |
-| “Is that right?” | Asked after every choice made by eye. Close your eyes for no, or do nothing for yes |
+| “Is that right?” | Asked after every choice made by eye. Blink slowly once for yes, or twice for no. Waiting about 6 seconds also means yes, and keeping your eyes closed means no |
 | Look at your next word | Counts after at least 3 seconds to read, longer for sentences. No need to look at the middle first |
 
 One tap is needed to start and to allow the camera. After that everything can be done by eye, including the accuracy test.

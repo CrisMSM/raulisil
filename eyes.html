@@ -5,13 +5,24 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Raulisil Eyes</title>
 <link rel="stylesheet" href="style.css?v=2">
+<style>
+/* A dot on each card: one exact place to look, the same in the setup and when choosing. It fills as the look is held. */
+.dot{position:absolute;width:34px;height:34px;border:3px solid currentColor;border-radius:50%;background:var(--bg);color:var(--ink)}
+.dot::after{content:"";position:absolute;inset:0;margin:auto;width:10px;height:10px;border-radius:50%;background:currentColor;transform:scale(calc(1 + 1.7*var(--p,0)))}
+#left .dot{left:8px;top:calc(50% - 17px)}#right .dot{right:8px;top:calc(50% - 17px)}#up .dot{top:8px;left:calc(50% - 17px)}
+#left{padding-left:50px!important}#right{padding-right:50px!important}#up{padding-top:48px!important}
+.tile.target .dot{background:#111;color:#ffe600}
+.tile:has(span:empty) .dot,.asking .dot{display:none}
+@media(max-width:600px){#up{padding-left:80px!important;padding-right:10px!important;padding-top:42px!important}#left{padding-left:46px!important}#right{padding-right:46px!important}}
+#mid .dot{position:relative;display:none;margin:0 auto}.mid #mid .dot{display:block}
+</style>
 </head>
 <body>
 <main id="home" class="page">
 <div id="langRow"><label for="lang" data-t="language"></label><select id="lang"></select></div>
 <h1 data-t="title">Raulisil Eyes</h1>
 <p data-t="intro_1"></p>
-<p data-t="intro_2"></p>
+<p data-t="intro_dot"></p>
 <p data-t="intro_3"></p>
 <div class="btns"><button class="go" id="start" data-t="start" disabled></button><button id="keys" disabled></button></div>
 <p><a id="howTo" href="guide.html" data-t="how_to" style="color:inherit" onclick="this.href='guide.html?lang='+document.getElementById('lang').value"></a></p>
@@ -23,10 +34,10 @@
 <main id="stage" hidden>
 <h1 class="vh" data-t="title">Raulisil Eyes</h1>
 <div id="grid">
-<div class="tile" id="up" role="button" tabindex="0"><i></i><span></span></div>
-<div class="tile" id="left" role="button" tabindex="0"><i></i><span></span></div>
-<div id="mid"><p id="said" aria-live="polite"></p><p id="hint"></p></div>
-<div class="tile" id="right" role="button" tabindex="0"><i></i><span></span></div>
+<div class="tile" id="up" role="button" tabindex="0"><i></i><b class="dot" aria-hidden="true"></b><span></span></div>
+<div class="tile" id="left" role="button" tabindex="0"><i></i><b class="dot" aria-hidden="true"></b><span></span></div>
+<div id="mid"><b class="dot" aria-hidden="true"></b><p id="said" aria-live="polite"></p><p id="hint"></p></div>
+<div class="tile" id="right" role="button" tabindex="0"><i></i><b class="dot" aria-hidden="true"></b><span></span></div>
 <div class="tile" id="down" role="button" tabindex="0"><i></i><span></span></div>
 </div>
 <div id="foot">
@@ -44,6 +55,6 @@
 </main>
 <div id="flash" aria-hidden="true"></div>
 <video id="cam" aria-hidden="true" class="off" playsinline muted autoplay></video>
-<script type="module">import {start} from './app.js?v=13';start(document)</script>
+<script type="module">import {start} from './app.js?v=14';start(document)</script>
 </body>
 </html>

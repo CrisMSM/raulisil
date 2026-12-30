@@ -5,8 +5,7 @@
  "text": {
   "language": "Language",
   "title": "Raulisil Eyes",
-  "intro_1": "Say things using only your eyes. Look left, up or right and hold to choose. It asks “Is that right?” each time: close your eyes for no, or do nothing for yes. Then you get a few seconds to read the next words. Close your eyes for more words, or for 3 seconds for the menu.",
-  "intro_2": "On a phone, prop it up at eye level and look past the edge of the screen. It speaks and flashes when it has chosen. Keep your head still, with light on your face.",
+  "intro_1": "Say things using only your eyes. Look left, up or right and hold to choose. It asks “Is that right?” each time: blink slowly once for yes, or twice for no. Then you get a few seconds to read the next words. Close your eyes for more words, or for 3 seconds for the menu.",
   "intro_3": "After you press Start and allow the camera, everything works with your eyes only.",
   "start": "Start with my camera",
   "how_to": "How to use it",
@@ -50,7 +49,6 @@
   "blink_ask": "Blink slowly once for yes, or twice for no.",
   "blink_yes": "Yes: blink once, slowly",
   "blink_no": "No: blink twice",
-  "no_answer": "Do nothing for yes.",
   "choose_again": "OK, choose again.",
   "look_away": "Look away, then back",
   "missed": "Missed that one. Try again.",

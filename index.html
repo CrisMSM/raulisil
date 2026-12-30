@@ -182,12 +182,21 @@ select{font:inherit;color:inherit;background:var(--bg);border:2px solid var(--in
 #flash{position:fixed;inset:0;z-index:9;background:#fff36b;opacity:0;pointer-events:none}
 #story{border-top:2px solid var(--ink);margin-top:24px;padding-top:16px}
 @media(max-height:500px){.tile{font-size:17px;line-height:1.15;padding:4px 8px}#grid{gap:6px;padding:6px}#foot{padding:6px}#foot button{min-height:44px;padding:4px}#said{font-size:20px}#hint{font-size:15px}#cam{max-width:110px}}
+/* A dot on each card: one exact place to look, the same in the setup and when choosing. It fills as the look is held. */
+.dot{position:absolute;width:34px;height:34px;border:3px solid currentColor;border-radius:50%;background:var(--bg);color:var(--ink)}
+.dot::after{content:"";position:absolute;inset:0;margin:auto;width:10px;height:10px;border-radius:50%;background:currentColor;transform:scale(calc(1 + 1.7*var(--p,0)))}
+#left .dot{left:8px;top:calc(50% - 17px)}#right .dot{right:8px;top:calc(50% - 17px)}#up .dot{top:8px;left:calc(50% - 17px)}
+#left{padding-left:50px!important}#right{padding-right:50px!important}#up{padding-top:48px!important}
+.tile.target .dot{background:#111;color:#ffe600}
+.tile:has(span:empty) .dot,.asking .dot{display:none}
+@media(max-width:600px){#up{padding-left:80px!important;padding-right:10px!important;padding-top:42px!important}#left{padding-left:46px!important}#right{padding-right:46px!important}}
+#mid .dot{position:relative;display:none;margin:0 auto}.mid #mid .dot{display:block}
 </style>
 <main id="home" class="page">
 <div id="langRow" hidden><label for="lang" data-t="language"></label><select id="lang"></select></div>
 <h1 data-t="title"></h1>
 <p data-t="intro_1"></p>
-<p data-t="intro_2"></p>
+<p data-t="intro_dot"></p>
 <p data-t="intro_3"></p>
 <div class="btns"><button class="go" id="start" data-t="start" disabled></button><button id="keys" disabled></button></div>
 <p id="msg" role="status"></p>
@@ -196,10 +205,10 @@ select{font:inherit;color:inherit;background:var(--bg);border:2px solid var(--in
 </main>
 <main id="stage" hidden>
 <div id="grid">
-<div class="tile" id="up" role="button" tabindex="0"><i></i><span></span></div>
-<div class="tile" id="left" role="button" tabindex="0"><i></i><span></span></div>
-<div id="mid"><p id="said" aria-live="polite"></p><p id="hint"></p></div>
-<div class="tile" id="right" role="button" tabindex="0"><i></i><span></span></div>
+<div class="tile" id="up" role="button" tabindex="0"><i></i><b class="dot" aria-hidden="true"></b><span></span></div>
+<div class="tile" id="left" role="button" tabindex="0"><i></i><b class="dot" aria-hidden="true"></b><span></span></div>
+<div id="mid"><b class="dot" aria-hidden="true"></b><p id="said" aria-live="polite"></p><p id="hint"></p></div>
+<div class="tile" id="right" role="button" tabindex="0"><i></i><b class="dot" aria-hidden="true"></b><span></span></div>
 <div class="tile" id="down" role="button" tabindex="0"><i></i><span></span></div>
 </div>
 <div id="foot">
@@ -680,7 +689,7 @@ async function openEyes(){
  if(document.getElementById('eyes'))return;$('setup').hidden=true;view(false);setMode('say');if(example){reset();picks=[];drawPicks()}eyeStep=eyeGroup='';
  const host=document.createElement('div');host.id='eyes';host.style.cssText='position:fixed;inset:0;z-index:60;overflow:auto';const root=host.attachShadow({mode:'open'});root.append($('eyesView').content.cloneNode(true));document.body.append(host);document.body.style.overflow='hidden';
  const close=()=>{host.remove();document.body.style.overflow='';hush()};
- try{const {start}=await import(new URL('app.js?v=13',document.baseURI).href);await start(root,eyes,close)}catch(e){close();say('Eye control could not load. Check your internet and try again.')}}
+ try{const {start}=await import(new URL('app.js?v=14',document.baseURI).href);await start(root,eyes,close)}catch(e){close();say('Eye control could not load. Check your internet and try again.')}}
 (async()=>{
  const c=window.claude;if(!c?.use)return;
  c.use('sample').then(s=>{sample=s;$('modes').hidden=!s;$('aiAdd').hidden=!!s;if(!s&&mode==='ask')setMode('say');s?.limits?.().then(l=>canSearch=!!l.webSearch).catch(()=>{});});

@@ -5,8 +5,7 @@
  "text": {
   "language": "Língua",
   "title": "Raulisil Eyes",
-  "intro_1": "Fala usando só os olhos. Olha para a esquerda, para cima ou para a direita e espera para escolher. Pergunta sempre “Está certo?”: fecha os olhos para dizer não, ou não faças nada para dizer sim. Depois tens uns segundos para ler as palavras seguintes. Fecha os olhos para veres mais palavras, ou durante 3 segundos para abrir o menu.",
-  "intro_2": "No telemóvel, põe-no à altura dos olhos e olha para lá da margem do ecrã. Ele fala e pisca quando a escolha está feita. Mantém a cabeça quieta e a cara com luz.",
+  "intro_1": "Fala usando só os olhos. Olha para a esquerda, para cima ou para a direita e espera para escolher. Pergunta sempre “Está certo?”: pisca devagar uma vez para sim, ou duas vezes para não. Depois tens uns segundos para ler as palavras seguintes. Fecha os olhos para veres mais palavras, ou durante 3 segundos para abrir o menu.",
   "intro_3": "Depois de carregares em Começar e de deixares usar a câmara, tudo funciona só com os olhos.",
   "start": "Começar com a câmara",
   "how_to": "Como usar",
@@ -50,7 +49,6 @@
   "blink_ask": "Pisca devagar uma vez para sim, ou duas vezes para não.",
   "blink_yes": "Sim: pisca uma vez, devagar",
   "blink_no": "Não: pisca duas vezes",
-  "no_answer": "Para dizer sim, não faças nada.",
   "choose_again": "Está bem, escolhe outra vez.",
   "look_away": "Olha para outro lado e volta",
   "missed": "Não vi essa. Tenta outra vez.",
