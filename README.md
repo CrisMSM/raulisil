@@ -94,7 +94,7 @@ One tap is needed to start and to allow the camera. After that everything can be
 
 ## Privacy
 
-Video is read on the device. It is never recorded or sent anywhere. The pages contact no other server than the one hosting them, unless you connect an AI. Then your words and saved notes go to that AI, never the video.
+Video is read on the device. It is never recorded or sent anywhere. The pages contact no other server than the one hosting them, unless you connect an AI. Then your words and saved notes go to that AI, never the video. If you press Speak in the full app, your browser may send the sound to the company that makes it, such as Apple or Google, to turn it into words.
 
 ## Run it
 

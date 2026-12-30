@@ -27,7 +27,7 @@ with sync_playwright() as p:
     g.click('#navSet'); g.click('#aiBox summary'); g.select_option('#aiWho', 'other'); g.fill('#aiUrl', base + 'v1'); g.fill('#aiModel', 'pretend'); g.fill('#aiKey', 'bad'); g.click('#aiSave')
     g.wait_for_function("document.querySelector('#aiMsg').textContent.includes('refused')"); print('wrong key refused: ok')
     g.fill('#aiKey', 'good'); g.click('#aiSave'); g.wait_for_function("document.querySelector('#aiMsg').textContent.includes('Connected')")
-    g.fill('#words', 'drnk cld'); g.click('#ask'); g.wait_for_function("document.querySelectorAll('.pick').length==3")
+    g.fill('#words', 'drnk cld'); g.click('#ask'); g.wait_for_function("document.querySelectorAll('.pick').length==3&&!document.querySelector('#picks').classList.contains('stale')&&!document.querySelector('#ask').disabled&&document.querySelector('.pick strong').textContent.includes('cold')")
     assert g.inner_text('.pick strong') == 'Could I have a cold drink?'; print('connected AI: ok')
     g.click('#how'); g.click('#setup [data-how=eyes]'); g.wait_for_selector('#start:enabled'); print('eye control opens: ok')
     assert g.evaluate('document.documentElement.scrollWidth') <= 390 and not errs and not out, (errs, out)

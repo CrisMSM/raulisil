@@ -8,7 +8,7 @@ srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Quiet,
 threading.Thread(target=srv.serve_forever, daemon=True).start(); base = f'http://127.0.0.1:{srv.server_port}/'
 SIZES = {'small phone': (360, 640), 'phone': (390, 760), 'phone sideways': (844, 390), 'small tablet': (744, 1133), 'tablet': (820, 1180), 'tablet sideways': (1180, 820), 'laptop': (1440, 900)}
 CHECK = '''(say)=>{const bad=[];const L=['left','up','right'].map(i=>document.getElementById(i));
-for(const s of say){L.forEach(t=>t.querySelector('span').textContent=s);for(const t of L)if(t.scrollHeight>t.clientHeight+1||t.scrollWidth>t.clientWidth+1)bad.push(s)}
+for(const s of say){eye.setTiles(s,s,s,'');for(const t of L)if(t.scrollHeight>t.clientHeight+1||t.scrollWidth>t.clientWidth+1)bad.push(s)}
 const f=document.getElementById('foot').getBoundingClientRect();return{bad:[...new Set(bad)],foot:f.bottom<=innerHeight+1,wide:document.documentElement.scrollWidth<=innerWidth}}'''
 fails = 0
 with sync_playwright() as p:
@@ -17,7 +17,7 @@ with sync_playwright() as p:
         for f in sorted(x for x in (root / 'languages').glob('*.json') if x.stem != 'index'):
             words = json.loads(f.read_text(encoding='utf8'))['words']
             say = [s.replace('{p}', max(v.get('next', {'': ''}).values(), key=len)) for v in words.values() for s in v['say']]
-            g = b.new_page(viewport={'width': w, 'height': h}); g.goto(base + f'eyes.html?lang={f.stem}'); g.click('#keys:enabled'); g.wait_for_timeout(200)
+            g = b.new_page(viewport={'width': w, 'height': h}); g.goto(base + f'eyes.html?lang={f.stem}#selftest'); g.click('#keys:enabled'); g.wait_for_timeout(200)
             r = g.evaluate(CHECK, say); g.screenshot(path=f'/tmp/size-{w}-{f.stem}.png')
             ok = not r['bad'] and r['foot'] and r['wide']; fails += not ok; print(name, f.stem, 'ok' if ok else r); g.close()
         g = b.new_page(viewport={'width': w, 'height': h}); g.goto(base); g.wait_for_timeout(200)

@@ -16,7 +16,7 @@ async function sample(input,o={}){
  const text=d.choices?.[0]?.message?.content||'';o.onText?.({text,delta:text});return{text}}
 sample.json=async(input,o)=>{const {text}=await sample(input,o),a=text.search(/[[{]/),b=Math.max(text.lastIndexOf(']'),text.lastIndexOf('}'));try{return JSON.parse(text.slice(a,b+1))}catch{throw fail('invalid_json')}};
 sample.limits=async()=>({});
-if(!window.claude)window.claude={use:async name=>name==='sample'&&get()?sample:null};
+if(!window.claude)window.claude={own:true,use:async name=>name==='sample'&&get()?sample:null};
 const $=i=>document.getElementById(i),msg=t=>$('aiMsg').textContent=t;
 // "best" picks a quick, low cost model from the service's own list, newest first. People can change it.
 const SKIP=/audio|realtime|search|image|tts|transcribe|embed|moderation|codex|vision|ocr|guard|whisper|live|preview|exp|instruct|dall|sora|veo|imagen|robotics|computer/i;

@@ -63,7 +63,7 @@ summary{cursor:pointer;font-weight:700;min-height:56px;padding-block:10px}
 </div></div>
 
 <div class="band stage"><div class="in">
-<section id="setup" hidden><h2>How would you like to use this?</h2><div class="grid2"><button data-how="type" data-scan>Type</button><button data-how="tap" data-scan>Tap words</button><button data-how="switch" data-scan>Use one switch</button><button data-how="speak" data-scan>Speak</button><button data-how="eyes" class="wide" data-scan>Use my eyes</button></div>
+<section id="setup" hidden><h2>How would you like to use this?</h2><div class="grid2"><button data-how="type" data-scan>Type</button><button data-how="tap" data-scan>Tap words</button><button data-how="switch" data-scan>Use one switch</button><button data-how="speak" data-scan>Speak</button><button data-how="eyes" class="wide" data-scan>Use my eyes</button></div><p class="dim micNote" style="margin:10px 0 0">When you speak, your browser may send the sound to the company that makes it, such as Apple or Google, to turn it into words. Raulisil does not record or keep it.</p>
 <p class="dim" style="margin-top:10px">You can change this at any time.</p></section>
 <section id="s1">
 <label for="words">Your few words</label>
@@ -227,7 +227,7 @@ select{font:inherit;color:inherit;background:var(--bg);border:2px solid var(--in
 <div id="flash" aria-hidden="true"></div>
 <video id="cam" aria-hidden="true" class="off" playsinline muted autoplay></video>
 </template>
-<script src="languages/full-pt.js?v=1"></script>
+<script src="languages/full-pt.js?v=2"></script>
 <script>
 // English or Portuguese. The page is written in English; full-pt.js holds the Portuguese, put in place here as the text appears.
 window.LANG=(()=>{let v=new URLSearchParams(location.search).get('lang');if(!v)try{v=localStorage.getItem('language')}catch{}return(v||navigator.language||'en').toLowerCase().startsWith('pt')?'pt':'en'})();
@@ -242,7 +242,7 @@ if(LANG==='pt'){
  new MutationObserver(l=>{for(const m of l)if(m.type==='childList')m.addedNodes.forEach(all);else if(m.type==='characterData')text(m.target);else attr(m.target)}).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['aria-label','placeholder']});
 }
 </script>
-<script src="ai.js"></script>
+<script src="ai.js?v=2"></script>
 <script src="words.js?v=2"></script>
 <script src="sentences.js?v=7"></script>
 <script src="languages/sentences-pt.js?v=4"></script>
@@ -564,10 +564,27 @@ function setMode(m){
  else if(change){picks=[];drawPicks();cur=null;show();if($('words').value.trim())suggest()}}
 $('mSay').onclick=()=>setMode('say');$('mAsk').onclick=()=>setMode('ask');
 let dictate=null;
+/* Speaking a few words: uses the speech recognition built into the browser. It listens once, shows what it heard and looks for the sentence. */
+const Rec=window.claude?.use&&!window.claude.own?null:window.SpeechRecognition||window.webkitSpeechRecognition;
+if(Rec){
+ const m=$('mic');m.hidden=false;let r=null,heard='',wrongs='';
+ const label=()=>{m.textContent=r?'Stop listening':'Speak'};
+ const clearExample=()=>{if(example&&[EXW,EXA].includes($('words').value))$('words').value=''};
+ dictate=()=>{
+  if(r)return;stopLive();hush();clearExample();heard=wrongs='';const mine=r=new Rec();r.lang=VOICE;r.interimResults=true;r.continuous=false;r.maxAlternatives=1;
+  r.onresult=e=>{heard=[...e.results].map(x=>x[0].transcript).join(' ').trim();if(heard)say('I heard: '+heard)};
+  r.onerror=e=>{wrongs=e.error};
+  r.onend=()=>{if(r!==mine)return;r=null;label();const w=heard.replace(/[.,!?;:…]+/g,' ').replace(/\s+/g,' ').trim();
+   if(w){begin();taps++;refused=[];$('words').value=($('words').value.trim()+' '+w).trim().slice(0,200);$('ask').click();return}
+   if(wrongs==='aborted')return say('');
+   say(/not-allowed|service/.test(wrongs)?'The microphone is blocked. Allow it in your browser settings, or type instead.':wrongs==='audio-capture'?'No microphone was found. Type or tap instead.':wrongs==='network'?'Listening needs the internet. Type or tap instead.':'I did not hear anything. Press Speak and try again.')};
+  try{r.start();label();say('Listening. Say a word or two.')}catch(e){r=null;label();say('Listening is not available just now. Type instead.')}};
+ m.onclick=()=>{if(r)r.stop();else dictate()};label();
+}else document.querySelectorAll('.micNote').forEach(e=>e.hidden=true);
 function setHow(h,first){
  if(h==='eyes'){if(!first)openEyes();return}
  save('fw-how',h);document.querySelectorAll('#settings [data-how]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.how===h));$('setup').hidden=true;$('access').hidden=h!=='tap'&&h!=='switch';$('scanRow').hidden=h!=='switch';setScan(h==='switch');
- if(first)return;if(h==='type')$('words').focus();if(h==='speak'){if(dictate)dictate();else{$('words').focus();say('Press the microphone on your keyboard and speak.')}}}
+ if(first)return;if(h==='type')$('words').focus();if(h==='speak'){if(dictate)dictate();else{if(example&&[EXW,EXA].includes($('words').value))$('words').value='';$('words').focus();say('Press the microphone on your keyboard and speak.')}}}
 document.querySelectorAll('[data-how]').forEach(b=>b.onclick=()=>{if(inSet())view(false);setHow(b.dataset.how)});
 $('how').onclick=()=>{$('setup').hidden=false;idx=-1;$('setup').scrollIntoView({block:'nearest'})};
 // Moving around: the bar never changes place, and neither Back nor Home loses the words.
