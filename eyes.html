@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Raulisil Eyes</title>
+<link rel="manifest" href="icons/eyes-en.webmanifest">
+<link rel="icon" href="icons/eyes-192.png">
+<link rel="apple-touch-icon" href="icons/eyes-180.png">
+<meta name="apple-mobile-web-app-title" content="Raulisil Eyes">
 <link rel="stylesheet" href="style.css?v=2">
 <style>
 /* A dot on each card: one exact place to look, the same in the setup and when choosing. It fills as the look is held. */
@@ -25,6 +29,7 @@
 <p data-t="intro_dot"></p>
 <p data-t="intro_3"></p>
 <div class="btns"><button class="go" id="start" data-t="start" disabled></button><button id="keys" disabled></button></div>
+<button id="install" data-app="eyes" hidden style="width:100%;margin-bottom:20px"></button>
 <p><a id="howTo" href="guide.html" data-t="how_to" style="color:inherit" onclick="this.href='guide.html?lang='+document.getElementById('lang').value"></a></p>
 <p id="msg" role="status"></p>
 <p id="story" data-t="story"></p>
@@ -55,6 +60,7 @@
 </main>
 <div id="flash" aria-hidden="true"></div>
 <video id="cam" aria-hidden="true" class="off" playsinline muted autoplay></video>
-<script type="module">import {start} from './app.js?v=14';start(document)</script>
+<script src="install.js?v=1"></script>
+<script type="module">import {start} from './app.js?v=15';start(document)</script>
 </body>
 </html>

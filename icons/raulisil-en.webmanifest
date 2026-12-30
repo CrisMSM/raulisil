@@ -1,0 +1,38 @@
+{
+ "id": "/raulisil/index.html",
+ "name": "Raulisil",
+ "short_name": "Raulisil",
+ "description": "Type, tap or speak a little and it says the whole sentence.",
+ "lang": "en",
+ "start_url": "../index.html?lang=en",
+ "scope": "../",
+ "display": "standalone",
+ "background_color": "#ffffff",
+ "theme_color": "#ffe600",
+ "icons": [
+  {
+   "src": "raulisil-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "raulisil-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "maskable"
+  },
+  {
+   "src": "raulisil-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "raulisil-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

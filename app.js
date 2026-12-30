@@ -57,7 +57,11 @@ const need=d=>d==='down'?Math.min(1.4,+$('dwell').value):+$('dwell').value;
 /* After a choice nothing counts for a while, so people can read the new words without choosing one:
    at least 3 seconds, up to 7 for long sentences. Slower and Faster change it too. */
 const readTime=()=>{if(mode!=='words')return 1;const n=DIRS.slice(0,3).reduce((a,d)=>a+$(d).querySelector('span').textContent.length,0);return Math.min(7,Math.max(3,1.5*$('dwell').value+.03*n))};
-function settle(from='none'){armed=false;away=stuck=slip=0;reading=null;asked=false;centre=[];lastDir=from;hold={dir:null,t:0}}
+/* Looking is not choosing. The first look at a card gives time to read it, longer for long sentences, and nothing fills yet.
+   Coming back to a card already seen needs only a short moment, because by then the person has probably decided. */
+let glimpsed={};
+const calm=d=>d==='down'?0:(mode!=='words'||glimpsed[d]?.4:Math.min(2,.8+.03*$(d).querySelector('span').textContent.length))*Math.min(1.5,$('dwell').value/1.6);
+function settle(from='none'){glimpsed={};armed=false;away=stuck=slip=0;reading=null;asked=false;centre=[];lastDir=from;hold={dir:null,t:0}}
 function paint(){
  $('menuBtn').textContent=usingCam?t('menu_eyes',{n:menuAfter()}):t('menu');
  for(const d of DIRS)$(d).classList.remove('target');
@@ -74,7 +78,7 @@ function paint(){
    one bright flash (noticeable through closed eyelids) and a vibration where the phone allows it */
 function flash(){$('flash').getAnimations().forEach(a=>a.cancel());$('flash').animate([{opacity:1},{opacity:1,offset:.6},{opacity:0}],{duration:700});try{navigator.vibrate?.(200)}catch{}}
 function tell(text){beep();flash();speak(text)}
-function setDwell(by){const e=$('dwell');e.value=+e.value+by}
+function setDwell(by){const e=$('dwell');e.value=+e.value+by;try{localStorage.setItem('raulisil-hold',e.value)}catch{}}
 /* Pause keeps the camera on, so eyes alone can start it again */
 function pause(){show('paused');shut=0;setTiles('','','',down('paused_help'));$('said').textContent=t('paused');$('hint').textContent='';step(null,0)}
 function choose(dir){
@@ -163,13 +167,13 @@ function step(dir,dt){
    }
   }
  }
- else if(!dir)hold={dir:null,t:0};
+ else if(!dir){if(hold.dir)glimpsed[hold.dir]=true;hold={dir:null,t:0}}
  else{
-  if(hold.dir!==dir)hold={dir,t:0};
-  hold.t+=calib?.small&&usingCam&&dir!=='down'?dt*.6:dt;
+  if(hold.dir!==dir){if(hold.dir)glimpsed[hold.dir]=true;hold={dir,t:-calm(dir)}}
+  hold.t+=hold.t>=0&&calib?.small&&usingCam&&dir!=='down'?dt*.6:dt;
   if(hold.t>=need(dir)){settle(dir);choose(dir)}
  }
- const p=hold.dir?hold.t/need(hold.dir):0;
+ const p=hold.dir?Math.max(0,hold.t)/need(hold.dir):0;
  for(const d of DIRS){const on=d===hold.dir;$(d).classList.toggle('lit',on&&p>.4&&!$(d).classList.contains('target'));$(d).querySelector('i').style.transform=`scaleX(${on?p:0})`;$(d).style.setProperty('--p',on?p:0)}
  $('grid').classList.toggle('asking',!!pend);
 }
@@ -373,7 +377,7 @@ $('menuBtn').onclick=()=>{pend=fix=null;$('grid').classList.remove('mid');menu=m
 $('quit').onclick=()=>{const s=$('cam').srcObject;if(s)s.getTracks().forEach(t=>t.stop());$('cam').srcObject=null;speechSynthesis.cancel();ended=true;clearTimeout(retry);if(onClose)onClose();else location.reload()};
 if(location.hash==='#selftest')window.eye={setTiles,sample,startCal,startTest,cam:()=>{usingCam=true},state:()=>({armed,mode,title:source.title(),menu,calib})};
 
-let saved;try{saved=localStorage.getItem('language')}catch{}
+let saved;try{saved=localStorage.getItem('language');const h=+localStorage.getItem('raulisil-hold');if(h)$('dwell').value=h}catch{}
 const first=source.language||[new URLSearchParams(location.search).get('lang'),saved,navigator.language?.slice(0,2),'en'].find(c=>LANGS[c]);
 for(const [code,name] of Object.entries(LANGS))$('lang').add(new Option(name,code,false,code===first));
 $('lang').onchange=()=>useLanguage($('lang').value);
