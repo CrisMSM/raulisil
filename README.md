@@ -66,6 +66,8 @@ It is a gift, not a product. **Please do not sell it.** The licence does not ban
 
 **Status: beta, and now yours.** I was just the spark. I hope the community takes Raulisil over and makes it as good as it can be. You do not need my permission to improve it, translate it or start your own version. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
+**Why changes are checked.** People may rely on this app to speak, and it can hold their AI key, so every change to this version is reviewed first. You're free to run your own version without asking.
+
 **Looking for new maintainers.** If you would like to look after Raulisil, open an [issue](https://github.com/CrisMSM/raulisil/issues) titled "I would like to help run this" and say a little about yourself.
 
 So far three people have tried earlier versions. It missed or mixed up looks for two of them, and the dots, blinks and head turns were added because of that. We do not yet know how well this version works for them. The Portuguese has not been checked by a native speaker. We need testers, translators and people who use communication aids every day.
